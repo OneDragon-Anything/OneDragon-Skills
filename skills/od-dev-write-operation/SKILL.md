@@ -242,7 +242,7 @@ OneDragon 的 Operation(下文简称 op)是**节点图状态机**:一个 op = �
 
 ### 调试路径(9.1-9.5)
 
-> 铁律:**只有明确复现流程,才能修改。** 你不在场的事后排查归 `od-dev-debug-automation`。
+> 铁律:只有明确复现流程,才能修改。详细排查日志，以及使用 `analyze_screen` 和亲自看图了解画面，定位根因并尝试复现。你不在场的事后排查归 `od-dev-debug-automation`。
 > 日志纪律的完整展开(reader 输出契约 / 预料外画面调研 / 钩子代码手法 / 画面定型门)见 `references/runtime-craft.md`。
 
 **9.1 定位根因(不猜)**:
