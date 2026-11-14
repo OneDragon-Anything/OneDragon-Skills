@@ -181,7 +181,7 @@ OneDragon 的 Operation(下文简称 op)是**节点图状态机**:一个 op = �
 | 导航段(跨屏长途) | `round_by_goto_screen(screen_name=目标, success_wait=…, retry_wait=1)` —— **独占一个节点**;三类报错(起点识别失败/目标未建档/边不连续)全是建档缺口,补档不改代码 |
 | 出口(status) | `round_success(status='X', wait=…)` + `@node_from(from_name='本节点', status='X')`;同族 `round_wait / round_retry / round_fail(status, wait)` |
 
-- **until 语义**:`until_find_all` = 点击后这些区域**都出现**才算成;`until_not_find_all` = **都消失**才算成。机制:首次点击成功后开始验,验不过 → `round_wait` 后**再点再验**(不是干等)—— 锚选错会反复点,锚的选取见节点卡设计期把关;
+- **until 语义**:`until_find_all` = 点击后这些区域**都出现**才算成;`until_not_find_all` = **都消失**才算成。机制:首次点击成功后开始验,验不过 → `round_wait` 后**再点再验**(不是干等;wait 重跑**整个节点函数**——调用点之前的代码每轮重入,记账类副作用须幂等,详 `references/framework-pitfalls.md` §10)—— 锚选错会反复点,锚的选取见节点卡设计期把关;
 - **wait 一律显式填**,按实机动画过渡时间;`wait_round_time` = 等待总时长减本轮已耗时,不是「再睡 N 秒」;
 - **固定位置元素压倒性默认用区域识别**(坐标进 area = 单一真相源 + 不全文扫);全屏 `round_by_ocr` 是 rare last-resort —— 框架默认 lcs 0.5 是子序列匹配,关键词与别处共享 2+ 字子串即误匹配,lcs 收紧救不了全等;**坐标禁硬编码 `Point(x,y)`,一律进 screen_info area**;
 - op 内工具箱(screenshot / ocr_service / 子 op / 非节点上下文原语)细节见 `references/round-by-helpers.md`。
@@ -190,9 +190,12 @@ OneDragon 的 Operation(下文简称 op)是**节点图状态机**:一个 op = �
 
 **三层分工**:mock 快测抓结构逻辑(开发内循环,与写码一起迭代);实机验证识别 / 时序 / 意外分支(实机是唯一真相源,验收在这);回归测试在实机稳定后落盘锁行为(实机会改代码,锁定测试先写就是白写)。纯函数(解析/计算)不依赖实机,写码时顺手测。
 
-### 6.1 mock 流程快测(无实机,秒级)
+### 6.1 节点图核对 + mock 流程快测(无实机,秒级)
 
-测试仓的假控制器 harness 按剧本演:喂截图序列,点击落在区域就推进下一步,op 完整流程不开游戏跑完(mock 截图注入 helper 的形态见 `references/testing.md`)。⑤写完代码**先跑这个**,抓结构性 bug——节点图路由接错 / status 分流错 / 分支走反 / 翻译错误,别开游戏抓低级错误。剧本素材 = ②探索沿途截图(每跳的「画面截图 + 点击区域 + 下一画面」就是剧本原料)。
+⑤写完代码先做两步无实机核对(便宜的在先):
+
+1. **`describe_operation_flow` 读流转图**:diagnostics 自动抓断名边 / 多起点 / 不可达节点 / 同方向多条兜底边;再扫一遍边表——**每个自定义 status 都应有一条从其产生节点出发的精确边**(status 边挂错 from_name 不报错、diagnostics 抓不到,只能对照边表核)。
+2. **mock 流程快测**:测试仓的假控制器 harness 按剧本演:喂截图序列,点击落在区域就推进下一步,op 完整流程不开游戏跑完(mock 截图注入 helper 的形态见 `references/testing.md`)。抓结构性 bug——节点图路由接错 / status 分流错 / 分支走反 / 翻译错误,别开游戏抓低级错误。剧本素材 = ②探索沿途截图(每跳的「画面截图 + 点击区域 + 下一画面」就是剧本原料)。
 
 ### 6.2 实机单跑
 
@@ -281,5 +284,5 @@ OneDragon 的 Operation(下文简称 op)是**节点图状态机**:一个 op = �
 - [ ] 固定位置元素用区域识别;全屏 OCR 仅 last-resort(高 lcs + 独有关键词 + 不在别屏全等出现)?
 - [ ] 所有 round 调用 wait 显式声明、按实机动画过渡时间填?
 - [ ] 全文零 ESC 键输入;红线 op 消耗控件零触碰?
-- [ ] mock 快测过结构逻辑;实机过 requirement 完成定义与未知项;回归测试落盘(素材按需挑进测试仓)?
+- [ ] describe_operation_flow 边表核过 status 路由;mock 快测过结构逻辑;实机过 requirement 完成定义与未知项;回归测试落盘(素材按需挑进测试仓)?
 - [ ] 探索目录已收尾(样本归档 / 清理)?

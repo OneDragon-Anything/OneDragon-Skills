@@ -36,7 +36,7 @@ def exit_op(self) -> OperationRoundResult: ...
 ```
 
 参数:
-- `from_name`:来源节点名。
+- `from_name`:来源节点名 —— 写错 = 挂在别的节点上的死边,不报错;核对用 `describe_operation_flow` 边表(SKILL.md §6.1)。
 - `status`:来源节点的 round `status` 字符串,**精确匹配**才走这条边(多出口节点靠它分流)。不传 = status 任意。
 - `success`:布尔,来源节点是 success 还是 fail 才走。默认 `True`。
 - `ignore_status=True`:**兜底边** —— status 都没匹配上时走它(见路由规则)。
