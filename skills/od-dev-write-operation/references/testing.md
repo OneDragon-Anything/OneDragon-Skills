@@ -21,6 +21,7 @@ op 的单元测试在测试仓(独立测试仓库,放消费方仓库根目录)�
 - **断言客观输出**:节点流转(走到哪个节点)、OCR 结果、检测函数返回值、决策函数选了哪个。**别断言不可观测的运行时副作用**(click 是否真落地 / 时序)。
 - **写断言前先读 node 返回类型**(踩坑固化):`round_success` / `round_by_find_area` 命中判 `is_success`;`round_wait` / `round_retry` 判 `status`(匹配词)—— 先读被测 node 代码确认返回类型再写断言,别照搬别的 app 的测试(不同 op 主态可能返回不同 `OperationRoundResult` 类型,照搬 = 断言键名错、恒红或恒绿)。
 - **边表接线要引擎级测试锁**(节点级测不出):直接调节点函数 + 断言 round 结果的测试**绕过边路由**(没跑 `_get_next_node`),status 边挂错 from_name / 漏边 / 兜底误路由这类接线错误它全看不见;凡自定义 status 参与分流的 op,每个判停 / 分流 status 要有一条 `op.execute()` 全流程测试(harness 演剧本到该状态,断言到达节点或最终 status)。与静态核对(`describe_operation_flow` 边表,SKILL.md §6.1)互补:一个看声明的边表,一个看运行的路由。
+- **桩按真实契约写,不造替身语义**:`check_and_update_current_screen` 的桩无匹配 / 整帧识别失败须返回 None(真实 `get_match_screen_name` 契约)——返回「集合首位」等替身值会让测试走与真机不同的分支(实测:战斗期路由在失真桩下误走关副本分支,真机走过渡帧兜底),绿了也是假信心。
 
 ## 3. TDD vs 刻画测试(分情况)
 
