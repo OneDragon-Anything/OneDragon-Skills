@@ -39,7 +39,7 @@ OneDragon 框架上「写 / 改 / 调试**单个 Operation**」的方法论 skil
 ## 构成(文件结构)
 
 - `SKILL.md`:六步主线 + 7 最佳实践索引 + 8 必守不变量 + 9 修改与调试 + 10 边界 + 11 自检。
-- `practices/`(场景触发,增量扩充):`loop-driven-op.md`(循环驱动实现形态,single source)、`list-grid-recognition.md`、`select-and-proceed.md`。
+- `practices/`(场景触发,增量扩充):`loop-driven-op.md`(循环驱动实现形态,single source)、`list-grid-recognition.md`、`select-and-proceed.md`、`slider-max-select.md`(数量滑条拉满:拖手柄取精确上限 + 到顶证据,实证自一条龙项目数量拉满实机双规模验证)。
 - `references/`(主线机制深化):`explore-docs-template.md`(三份设计稿模板)、`round-by-helpers.md`(函数细节 + LCS 机制 + 非节点上下文)、`node-graph.md`(节点图机制/自环陷阱)、`framework-pitfalls.md`(框架踩坑 single source)、`testing.md`、`runtime-craft.md`(运行时技术:信息密度/预料外调研/钩子代码手法——与主线⑧⑨章分工:主线留判据,此文件留展开)、`mcp-runnable.md`(op 即 MCP 可运行单元:探查链路/反射机制/注解陷阱实测/验收三连——SKILL.md §5.0 的机制篇)。
 - `design/`:本目录。
 

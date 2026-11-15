@@ -222,6 +222,7 @@ OneDragon 的 Operation(下文简称 op)是**节点图状态机**:一个 op = �
 | 外层循环不断跑、每轮重新发现状态推进(自走棋 / 肉鸽 / 多阶段) | `practices/loop-driven-op.md` |
 | 列表 / 网格内 N 个同类目标要识别(角色选择 / 图标阵列 / 卡面网格) | `practices/list-grid-recognition.md` |
 | 选择类画面:选项 + 推进按钮 | `practices/select-and-proceed.md` |
+| 购买 / 兑换 / 合成类画面要把数量滑条拉到上限 | `practices/slider-max-select.md` |
 
 ## 8. 必守不变量
 
