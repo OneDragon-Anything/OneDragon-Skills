@@ -41,3 +41,16 @@ backend 从里到外三层,职责判据各一句话:
 4. 装配 app:同一个 FastMCP 实例上注册 MCP tool(`create_mcp_server`)+ 挂 HTTP 路由(`register_http_routes`)→ `streamable_http_app()` 产出 Starlette app → uvicorn 起 HTTP 服务(MCP 与 HTTP 同进程同 app 共存);finally 里 `await backend.shutdown()`。
 
 架构现状细节(方法表 / 模块布局 / 画面识别器机制)读项目仓 `architecture.md`;启动方式 / 端口 / 开机自启读 `entry.md`。
+
+### 1.4 运行形态:受众分模式 + 无状态传输
+
+MCP server 的受众定位分**两类**,靠**启动参数**区分,不做配置文件或代码级开关:
+
+- **player(默认)**:游戏玩家——玩家面工具 + skill 让 agent 替自己完成**全部游戏内容**;
+- **dev**:项目维护者——在玩家面之上额外暴露维护类工具(画面建档写操作 / op 节点流转图 / 录屏取证)。
+
+约定三条:
+
+1. **工具面划分判据是「维护自动化产品」vs「完成游戏内容」**,不是读写性质——游戏内容操作载体(如 `run_operation`)、配置读写都在玩家面。新增工具**默认进玩家面**(玩家面缺工具 = 玩家任务办不成);维护类必须显式登记进开发专属名单(如 SR 的 `mcp/modes.py` `DEV_ONLY_TOOLS`,单一源),并用契约测试锁「dev 工具集 − player 工具集 == 名单」防漂移。
+2. **模式是进程级状态**,切换 = 重启 server;模式差异不进 server instructions(全局单份,两套会膨胀)。
+3. **无状态传输**(`FastMCP(..., stateless_http=True)`)是默认形态:server 不发 session id,重启对客户端零感知(旧会话凭证作废的问题从根上消失,客户端零恢复操作)。前提是工具全「一问一答」、无 server 主动推送需求——需要主动推送(sampling / 资源订阅变更)时才回到有状态会话,并在项目仓 doc 记录原因。
