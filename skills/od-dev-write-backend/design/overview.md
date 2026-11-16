@@ -14,15 +14,13 @@
 - 名字:`od-dev-mcp-backend` → `od-dev-write-backend`,对齐 write-operation / write-application 的 write- 系命名;scope 含 HTTP,名字里的 mcp 会窄。
 - 新增架构与派生章节(三层形状 / 派生五要素 / entry 装配)——旧版推给项目仓的「怎么搭」方法论收编进 skill;现状 spec 仍在项目仓。
 
-## 模块规划(逐模块讨论填写,当前完成度)
+## 模块规划(逐模块讨论填写,当前完成度;顺序后续可调)
 
-1. ✅ 架构与派生
-2. 能力设计(该不该做 tool 的判定流;正本=旧版已验证的能力边界两问 + P 原则,重建时按需收编)
-3. tool 写法(annotations / Field / 返回形状 / docstring)
-4. 落地流程(backend 方法 → schema → MCP → HTTP → 测试 → 重启的任务流)
-5. 运维(重启生效 / 无状态模式 / 日志信道)
+1. ✅ 架构与派生(含 1.4 运行形态:player/dev 启动参数分受众 + 无状态传输默认)
+2. ✅ 描述规范(instructions 写全局口径 / 信息分层路由表 / docstring 三要素 / Field 选参 / 返回形状单一与异常通道 / annotations 双标)
+3. 后续模块与用户讨论中——候选:能力判定流(该不该做 tool)/ 落地任务流 / 运维;用户先要求写「规范」块,即现在的 §2
 
-模块 2-5 的旧版可复用素材:已删除的 od-dev-mcp-backend 的 references(design-principles / implementation)与 SR 仓 `docs/develop/sr_od/backend/` 两篇文档(design-principles.md / mcp-implementation.md,内容同构)——重建各模块时以讨论定稿为准收编,不整块照搬。
+可复用素材:SR 仓 `docs/develop/sr_od/backend/` 两篇(design-principles.md / mcp-implementation.md,与已删旧 references 同构)——重建各模块时以讨论定稿为准收编,不整块照搬。
 
 ## 状态
 

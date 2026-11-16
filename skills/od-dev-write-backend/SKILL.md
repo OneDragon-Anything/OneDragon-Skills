@@ -42,6 +42,81 @@ backend 从里到外三层,职责判据各一句话:
 
 架构现状细节(方法表 / 模块布局 / 画面识别器机制)读项目仓 `architecture.md`;启动方式 / 端口 / 开机自启读 `entry.md`。
 
+## 2. 描述规范(instructions 与工具契约)
+
+### 2.1 信息分层:每条信息唯一的家
+
+写任何描述前先定位信息住哪层——同一条信息只留一处,出现复述就是放错层:
+
+| 信息 | 唯一的家 |
+|---|---|
+| 跨工具全局口径(通用分辨率 / 坐标系 / 矩形格式 / 通用安全约束) | server instructions(§2.2) |
+| 工具作用与信任姿态(选对 / 用对 / 解读对的依据) | tool docstring(§2.3) |
+| 参数行为(是什么 / 取值约束 / 单位 / 默认) | 参数的 `Field description`(§2.4) |
+| 返回字段语义 | outputSchema 各字段 description(§2.5) |
+| 本次调用产生的有效数据 | 返回体(纯数据,不带说明性内容) |
+| 机制行为(失败走 error / 结构化输出) | 不写——模型已知 |
+
+### 2.2 server instructions(注入 system prompt)
+
+`FastMCP(name, instructions=...)` 握手时返回;客户端**通常**注入 system prompt,但这是协议 Optional/MAY、非强制——所以它是最贴近常驻的层,却不能当唯一防线。
+
+- **写什么**:跨工具全局口径。典型:游戏截图的分辨率与坐标系统一(如 1920×1080)、矩形区域格式(如 `(x1, y1, x2, y2)`)、通用安全边界。SR 实例:`prompts.py` 的 `render_instructions()`。
+- **不写什么**:单工具语义(归 docstring)、参数行为(归 Field)、运行模式差异(进程级全局单份,写两套会膨胀)。
+- 判据一句话:**所有工具都适用的口径 → instructions;单工具适用 → 工具级描述**。工具级语义必须自带定义(docstring 首句内联),不依赖 instructions 被注入。
+
+### 2.3 工具 docstring:写什么
+
+docstring 是智能体在众多工具里**选对工具**的依据——只放帮它选对、用对、解读对的哲学。三要素:
+
+1. **一句话能做什么 + 首句标类别并带内联定义**:「观察类(只读,不改任何状态)」/「操作类(会控制游戏)」/「操作类(会改配置文件)」;
+2. **关键约束与隐式上下文**:智能体猜不到的显式化——坐标空间、需窗口就绪、单跑道互斥、操作后需 sleep 等动画、与其他工具的分工;
+3. **返回值语义**:原子返回(`-> str`)一行说明返回的是什么;多字段返回的字段语义住 outputSchema(§2.5),docstring 不抄返回结构。
+
+信号:docstring 里出现流程教学、参数行为复述、返回结构重抄、机制细节括号——都是放错层。**相似工具互指**:描述里写明何时用另一个(如 `click_game` 与 `key_tap` 互指),帮 agent 消歧。
+
+### 2.4 参数描述:Field 写什么
+
+FastMCP 把函数签名转 inputSchema,但**不解析 docstring 的 `Args:` 段**——参数说明只能 `Annotated[type, Field(description=...)]`。
+
+- **必须加**:智能体不靠参数名 + 类型就懂不了的——布尔开关的隐式语义(`block` / `save_image` / `pc_alt`)、单位与默认特殊的(`press_time` 秒,click 默认 0.1)、定位符格式(`op_id` 的 `<module>.<ClassName>`)、结构化入参约束(`args` 的 JSON 可序列化形态);
+- **不必加**:无歧义标量、纯坐标(docstring 或 instructions 已说全局坐标系);
+- 分工不重复:Field 写「参数是什么 / 取值约束」,docstring 写「整体能做什么」——同一条信息只留一处(§2.1)。
+
+### 2.5 返回结构:怎么写
+
+**形状单一**:一个工具一套返回形状,三规则:
+
+1. **多字段返回** → MCP 层 pydantic `*Out` 模型,`Field(description)` 写在字段上 + `from_backend()` 以 `**asdict` 一步转换(框架层保持纯 dataclass,MCP 契约解耦;样板:`schemas.py` 的 `AnalyzeScreenOut` 族);
+2. **原子返回**(纯路径 / 纯确认文案)→ 直给 `-> str`,docstring 一行说明返回值语义;
+3. **两个禁令**:禁 `-> dict`(裸 dict 无 outputSchema,字段描述无处安放);禁失败兜底 union(`Out | dict` 使 outputSchema 变包裹形态,模型读到两种形状——失败一律走异常通道)。
+
+FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.28.1)——决定上面规则怎么落:
+
+| 返回注解 | Field description |
+|---|---|
+| 顶层 dataclass | **丢失**(sdk 剥元数据) |
+| 嵌套 dataclass | 保留 |
+| BaseModel(顶层与嵌套) | **全保留** → 所以用 `*Out` 模型 |
+| `-> dict` | 无 outputSchema → 禁 |
+| `-> str` / `-> bool` | 包裹单字段 schema,text 通道裸值 → 原子语义一句放 docstring |
+
+**失败走异常通道**(返回体纯度三分法):一次返回只属三种形态之一——①纯结果(只含有效数据,机制字段不混入);②业务多态(调用方能据此继续行动的正常分支,如「验证等待中」「多候选」,用判别字段表达);③异常(只能到此为止的失败,走异常 → MCP tool error / HTTP 错误响应,原因文本带下一步提示)。分界:拿到**还能继续做事**的是结果,**只能到此为止**的是异常。⚠️ 停机守卫类 `BaseException` 子类不能裸透传(框架泛型兜底只接 Exception,穿透即连接断)——工具层捕获后 `raise RuntimeError(文案) from e`。
+
+**业务形状 union**(`RunStartOut | RunFinishOut` 这类)是唯一许可的 union:分支由参数或匹配结果键控(如 block 参数),两分支都是正常结果——与失败兜底 union 的分界就在「分支键是正常多态还是失败」。新工具优先拆双工具或参数归一,勿盲目仿写。
+
+### 2.6 annotations:机器可读副作用标注
+
+**双标原则**(缺一不可):docstring 首句文字标注(给人和模型读)+ `mcp.tool(annotations=ToolAnnotations(...))`(给客户端按副作用筛选 / 自动确认)。分类:
+
+| 类别 | 标法 | 例 |
+|---|---|---|
+| 纯观察 | `readOnlyHint=True` | 查询 / 截图 / 分析类 |
+| 操作(改状态非破坏) | 都不标(默认非 read_only) | 点击 / 运行 / 改配置 |
+| 不可逆 / 破坏性 | `destructiveHint=True` | 删 area / 关游戏 |
+
+⚠️ **字段名 camelCase**(`readOnlyHint` / `destructiveHint`,与 JSON wire 一致)——snake_case 会被 pydantic 当 extra 静默忽略、标注失效。`openWorldHint` / `idempotentHint` 判据:只在「客户端会因此改变确认 / 缓存策略」时才标,本项目工具操作本地游戏运行时,默认不标。
+
 ### 1.4 运行形态:受众分模式 + 无状态传输
 
 MCP server 的受众定位分**两类**,靠**启动参数**区分,不做配置文件或代码级开关:
