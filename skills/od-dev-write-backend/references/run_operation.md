@@ -16,7 +16,7 @@
 
 ## 2. op_id 解析与参数规整
 
-- **完整 op_id 随时可调**(实时解析,不经缓存);**类名短名**(如 `MoveDirectly`)命中多个同名类时报错并列出候选(防误运行),且短名依赖进程内扫描缓存——**server 重启后短名才可命中**,新写的 op 尤其如此;
+- **完整 op_id 随时可调**(实时解析,不经缓存);**类名短名**(如 `MoveDirectly`)命中多个同名类时报错并列出候选(防误运行),且短名依赖进程内扫描缓存——server 重启(加载新代码)后,新写 op 的短名才可解析;
 - **args 是 JSON dict**,按构造参数名传;可传性由 describe 的标记决定:
   - JSON 标量 / list / dict 直传(`json_serializable=True`);
   - `@dataclass` + `from_dict` 参数及其 `Optional` / `list` / `dict` 容器传对应 JSON 结构(`coercible=True`,实例化前自动 `from_dict` 规整);
