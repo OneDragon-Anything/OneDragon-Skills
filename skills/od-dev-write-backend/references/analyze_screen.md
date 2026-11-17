@@ -36,7 +36,7 @@
 - **不写 `self.`**:recognizer 实例被并发调用共享,不得改实例状态;
 - **不复用带业务语义进程级可变状态的 reader**:如某玩法 reader 成功时写模块全局 last-known-good 兜底值,并发 analyze 会与 operation 竞争污染它——要同类数据就**自写纯解析**(只 OCR + 正则,不缓存不复用);
 - 透明缓存(如 OCR 服务的内部缓存,并发异常已被内部兜住)可放心复用;
-- 参考写法:照项目内最近的同型识别器抄(SR 实例:`currency_war/obs/recognizers/` 下四种纯读策略)。
+- 参考写法:照项目内最近的同型识别器抄(SR 实例:`currency_war/obs/recognizers/` 下的纯读识别器)。
 
 ### 4.2 OCR 缓存复用(省冗余 OCR)
 
@@ -53,7 +53,7 @@
 
 ### 4.5 精简
 
-`extras` 直接计入 tool 响应 token 预算(参照 Claude Code 的 25000 tokens 上限)——只返决策需要的语义字段,别倒整张原始 OCR / 坐标表。
+`extras` 直接计入 tool 响应,吃 MCP 客户端的上下文 / token 预算——只返决策需要的语义字段,别倒整张原始 OCR / 坐标表。
 
 ## 5. 扫描与缓存
 

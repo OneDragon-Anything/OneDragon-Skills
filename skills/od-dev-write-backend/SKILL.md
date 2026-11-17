@@ -1,6 +1,6 @@
 ---
 name: od-dev-write-backend
-description: 当要在一条龙(OneDragon)框架上开发或修改项目 backend 的对外能力层时用——新增/修改/删除 MCP tool、HTTP /game/* 端点、backend 收敛层方法、*Out 返回 schema、MCP prompts/guides,从零搭建 backend 架构(Context 派生/运行槽/entry 装配),调整 server 行为(运行模式/传输/无状态模式),以及改完后的测试与重启验证。英文:develop OneDragon project backend, add/modify MCP tool or HTTP endpoint, backend context derivation, server transport/mode changes。不触发:写游戏玩法 op(od-dev-write-operation,含 op 作为 MCP 可运行单元的写法契约)、用 MCP 工具排查运行 bug(od-dev-debug-automation)、画面建档(od-dev-screen-onboarding)。
+description: 当要在一条龙(OneDragon)框架上开发或修改项目 backend 的对外能力层时用——新增/修改/删除 MCP tool、HTTP /game/* 端点、backend 收敛层方法、*Out 返回 schema、给 analyze_screen 这类工具加扩展(如画面识别器),从零搭建 backend 架构(Context 派生/运行槽/entry 装配),调整 server 行为(运行模式/传输/无状态模式),以及改完后的测试与重启验证。英文:develop OneDragon project backend, add/modify MCP tool or HTTP endpoint, backend context derivation, server transport/mode changes。不触发:写游戏玩法 op(od-dev-write-operation,含 op 作为 MCP 可运行单元的写法契约)、用 MCP 工具排查运行 bug(od-dev-debug-automation)、画面建档(od-dev-screen-onboarding)。
 ---
 
 # 开发 OneDragon 项目 backend(MCP/HTTP 对外能力层)
@@ -11,7 +11,7 @@ backend 是项目 Context 之上的**传输无关收敛层** + MCP / HTTP 两个
 
 ### 1.1 三层形状
 
-backend 从里到外三层,职责判据各一句话:
+backend 对外体系从里到外三层,职责判据各一句话:
 
 | 层 | 是什么 | 职责判据 |
 |---|---|---|
@@ -19,7 +19,7 @@ backend 从里到外三层,职责判据各一句话:
 | backend 收敛层 | 持有一个 Context 实例,收敛对外能力的业务面:生命周期 / 就绪校验 / 感知与操作方法 / 运行槽(如 `SrBackendContext`) | **传输无关**:不 import MCP / HTTP 的任何东西;两个适配器的消费者都用的能力放这层 |
 | 适配器层 | MCP(`mcp/app.py` 的 `create_mcp_server` + 各 `*_tools.py`)与 HTTP(`http/routes.py`)并行,闭包注入同一个 backend 实例 | 只做协议适配与序列化,不写业务逻辑;只有 MCP 客户端用的能力才放 MCP 适配器 |
 
-进程模型:server 是独立 headless 进程(`entry/server.py`),自己构造 Context;GUI 是另一个独立入口。同一 backend 进程内靠运行槽互斥(见 1.2 第 5 要素);跨进程(GUI 与 server)无强互斥,但有窗口占用检测——运行受理被拒时文案会区分「本进程占用」与「跨进程窗口占用」。
+进程模型:server 是独立 headless 进程(`entry/server.py`),自己构造 Context;GUI 是另一个独立入口。同一 backend 进程内靠运行槽互斥(见 §1.2 第 5 要素);跨进程(GUI 与 server)无强互斥,但有窗口占用检测——运行受理被拒时文案会区分「本进程占用」与「跨进程窗口占用」。
 
 ### 1.2 派生五要素(从零搭收敛层)
 
@@ -29,15 +29,15 @@ backend 从里到外三层,职责判据各一句话:
 2. **异步生命周期**:`async def start()` / `async def shutdown()`——内部用 `asyncio.to_thread` 包 Context 的同步初始化与清理(Context 初始化重,直接 await 会阻塞事件循环拖死服务);无论正常退出还是异常,finally 里都要 shutdown 释放资源。
 3. **就绪门卫**:每个对外方法进入业务前先调 `_ensure_ready()`——查 `ctx.ready_for_application`,未就绪抛 `BackendNotReadyError`(适配器层把它转成 MCP tool error / HTTP 错误响应,见 §2.5 异常通道)。
 4. **ctx 不外暴露**:`ctx` property 仅同进程内部使用,适配器拿不到原始 Context——防业务逻辑漏进适配器层。
-5. **运行槽单跑道**:所有「运行」类操作(一条龙 / 独立应用 / 单 op / 开游戏)走同一个运行槽——槽做两件事:**单跑道互斥**(future 未完成检查与提交在同一把锁内原子完成)与**终态固化**(顶层 try/finally,任何路径都固化终态,不卡 running);执行按 app 路径(委托框架 `run_application` 共享入口)与 op 路径(槽自管 `start_running → op.execute() → finish_running`)分派。
+5. **运行槽单跑道**:所有「运行」类操作(一条龙 / 独立应用 / 单 op / 开游戏)走同一个运行槽。槽做两件事:**单跑道互斥**(future 未完成检查与提交在同一把锁内原子完成)与**终态固化**(顶层 try/finally,任何路径都固化终态,不卡 running)。执行按两条路径分派:app 路径(委托框架 `run_application` 共享入口)与 op 路径(槽自管 `start_running → op.execute() → finish_running`)。
 
 ### 1.3 entry 装配四步
 
 入口文件(`entry/server.py` 模式)按序四步:
 
-1. **先做日志分流**——⚠️ 必须在 Context 构造之前:Context 构造期间就会打框架日志,分流晚了会混入其他进程身份的共享日志文件(SR 锚点:`server.py` 的 `_configure_server_logging`)。
+1. **先做日志分流**——⚠️ 必须在 Context 构造之前:Context 构造期间就会打框架日志,分流晚了 server 日志会写进 GUI 为主的共享日志文件(SR 锚点:`server.py` 的 `_configure_server_logging`)。
 2. `XContext()` 构造运行层。
-3. `XBackendContext(ctx)` 后 `await backend.start()`(走 1.2 第 2 要素的线程池初始化)。
+3. `XBackendContext(ctx)` 后 `await backend.start()`(走 §1.2 第 2 要素的线程池初始化)。
 4. 装配 app:同一个 FastMCP 实例上注册 MCP tool(`create_mcp_server`)+ 挂 HTTP 路由(`register_http_routes`)→ `streamable_http_app()` 产出 Starlette app → uvicorn 起 HTTP 服务(MCP 与 HTTP 同进程同 app 共存);finally 里 `await backend.shutdown()`。
 
 架构现状细节(方法表 / 模块布局 / 画面识别器机制)读项目仓 `architecture.md`;启动方式 / 端口 / 开机自启读 `entry.md`。
@@ -55,18 +55,18 @@ MCP server 的受众定位分**两类**,靠**启动参数**区分,不做配置�
 2. **模式是进程级状态**,切换 = 重启 server;模式差异不进 server instructions(全局单份,两套会膨胀)。
 3. **无状态传输**(`FastMCP(..., stateless_http=True)`)是默认形态:server 不发 session id,重启对客户端零感知(旧会话凭证作废的问题从根上消失,客户端零恢复操作)。前提是工具全「一问一答」、无 server 主动推送需求——需要主动推送(sampling / 资源订阅变更)时才回到有状态会话,并在项目仓 doc 记录原因。
 
-## 2. 实现指导指南
+## 2. 实现指南
 
-### 新增 / 修改一个工具的必做清单
+### 2.0 新增 / 修改一个工具的必做清单
 
 > 没做完这 6 步不算改完;每步判据一句话,细则见后文对应节。
 
 1. ☐ **backend 收敛层方法**:能力落 backend(落层判据见 §1.1);方法先 `_ensure_ready`,返回传输无关 dataclass。
 2. ☐ **`*Out` 输出模型**:字段语义写在 `Field(description)`(§2.5),`from_backend(**asdict)` 一步转换。
 3. ☐ **写 MCP tool**:对照四规范——docstring 三要素(§2.3)/ 参数 Field 选参(§2.4)/ 返回形状单一与异常通道(§2.5)/ annotations 双标(§2.6)。
-4. ☐ **HTTP 对称评估**:两个适配器的消费者都用 → 补 `/game/*` 端点(同 backend 方法,HTTP 侧 asdict 序列化);只有 MCP 用 → 跳过本步。
-5. ☐ **测试**:测试仓(`sr-od-test/test/sr_od/backend/`)对齐断言(mock backend 工厂模式,§2.7);返回结构变更必同步。
-6. ☐ **重启 server 验证**:改任何 Python 代码必须重启才生效(server 进程缓存模块与实例);重启后用清单类工具确认注册,实调一次核对返回。
+4. ☐ **HTTP 对称评估**:能力属「无 MCP 客户端也会用」的通用查询 / 操作(脚本、GUI、第三方集成会直接打 HTTP)→ 补 `/game/*` 端点(同 backend 方法,HTTP 侧 asdict 序列化);只服务 MCP 会话 → 跳过本步。
+5. ☐ **测试**:测试仓按 src 镜像路径对齐断言(mock backend 工厂模式,§2.7;SR 实例:`sr-od-test/test/sr_od/backend/`);返回结构变更必同步。
+6. ☐ **重启 server 验证**:改任何 Python 代码必须重启才生效(server 进程缓存模块与实例);重启后在 MCP 客户端工具列表确认注册(op / app 类工具可用 `list_operations` / `list_applications` 复核),实调一次核对返回。
 
 ### 2.1 信息分层:每条信息唯一的家
 
@@ -125,7 +125,7 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 | `-> dict` | 无 outputSchema → 禁 |
 | `-> str` / `-> bool` | 包裹单字段 schema,text 通道裸值 → 原子语义一句放 docstring |
 
-**失败走异常通道**(返回体纯度三分法):一次返回只属三种形态之一——①纯结果(只含有效数据,机制字段不混入);②业务多态(调用方能据此继续行动的正常分支,如「验证等待中」「多候选」,用判别字段表达);③异常(只能到此为止的失败,走异常 → MCP tool error / HTTP 错误响应,原因文本带下一步提示)。分界:拿到**还能继续做事**的是结果,**只能到此为止**的是异常。⚠️ 停机守卫类 `BaseException` 子类不能裸透传(框架泛型兜底只接 Exception,穿透即连接断)——工具层捕获后 `raise RuntimeError(文案) from e`。
+**失败走异常通道**(返回体纯度三分法):一次返回只属三种形态之一——①纯结果(只含有效数据,机制字段不混入);②业务多态(调用方能据此继续行动的正常分支,如「验证等待中」「多候选」,用判别字段表达);③异常(只能到此为止的失败,走异常 → MCP tool error / HTTP 错误响应,原因文本带下一步提示)。分界:拿到**还能继续做事**的是结果,**只能到此为止**的是异常。⚠️ 任何 `BaseException` 子类(不限于 `Exception`,如框架的停机中断信号)不能裸透传——适配层泛型兜底只接 Exception,穿透即连接断;工具层捕获后 `raise RuntimeError(文案) from e`。
 
 **业务形状 union**(`RunStartOut | RunFinishOut` 这类)是唯一许可的 union:分支由参数或匹配结果键控(如 block 参数),两分支都是正常结果——与失败兜底 union 的分界就在「分支键是正常多态还是失败」。新工具优先拆双工具或参数归一,勿盲目仿写。
 
@@ -145,7 +145,7 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 
 工具层测试**不连真游戏**——`make_*(backend)` 工厂 + `MagicMock` backend 注入,直接调用 tool 函数断言委托与返回(SR 锚点:`sr-od-test/test/sr_od/backend/test_mcp_app.py` 的 `_mock_backend` / `make_get_run_status` 直调模式)。三个要点:
 
-- **序列化层冒烟**:带 outputSchema 的工具,测试要做「调用 fn → jsonschema 校验返回」——函数层断言绕过 FastMCP 序列化层,注解与实际返回不符会在真客户端炸(H1 教训,已有对应测试锁全部带 schema 工具);
+- **序列化层冒烟**:带 outputSchema 的工具,测试要做「调用 fn → jsonschema 校验返回」——函数层断言绕过 FastMCP 序列化层,注解与实际返回不符会在真客户端炸(SR 锚点:`test_mcp_app.py` 的 `test_output_schema_matches_runtime_returns` 锁全部带 schema 工具);
 - **契约测试锁工具面**:dev 工具集 − player 工具集 == `DEV_ONLY_TOOLS` 名单(§1.4),防名单漂移;
 - **返回结构变更必同步**:改返回字段先 grep 消费点与测试断言值,测试红先判断是代码错还是期望过时,禁无脑改期望值。
 
@@ -173,7 +173,7 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 ### 3.4 建档与配置
 
 - **screen_info 维护**(dev 面):`create_screen` / `upsert_screen_area` / `delete_screen_area` / `list_screen_names` / `get_screen_detail`——经 server 写档案自动更新合并缓存,**禁手改 yml**(运行时加载的是合并缓存,手改分文件不生效);建档方法论归 `od-dev-screen-onboarding`;
-- **配置收敛**:`list_app_configs` / `describe_config` / `get_config` / `set_config` / `add_config_item` / `delete_config_item` / `update_config_item`(按 `app_id` 路由,写穿缓存 + 写入前校验)+ `update_game_config`(框架级:语言 / 游戏路径)。改用户配置一律走这族(校验收敛在一处),不让 agent 直改 YAML。
+- **配置收敛**:`list_app_configs` / `describe_config` / `get_config` / `set_config` / `add_config_item` / `delete_config_item` / `update_config_item`(按 `app_id` 路由,写穿缓存 + 写入前校验)+ `update_game_config`(框架级配置,键集随项目:SR 现为语言 / 游戏路径)。改用户配置一律走这族(校验收敛在一处),不让 agent 直改 YAML。
 
 ### 3.5 封装游戏操作
 
@@ -195,7 +195,7 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 
 ### 4.2 server 三层日志配置(搭 backend 照抄)
 
-入口在 Context 构造前按序做三层(SR 锚点:`entry/server.py` 的三个 `_configure_*` 函数,每层为什么的因果看该文件注释):
+入口在 Context 构造前按序做三层(SR 锚点:`entry/server.py` 的三个日志配置函数——`_configure_server_logging` / `_configure_root_logger_single_channel` / `_route_uvicorn_logs_to_mcp_log`,每层为什么的因果看该文件注释):
 
 1. **框架 logger 分流**:框架 logger 切到 server 专属日志文件并**关 console handler**——不关则框架日志双写进 stdout 流,进程身份失真;
 2. **root logger 抢先挂同文件 handler**:第三方库(如 MCP SDK)构造时会 `basicConfig` 给 root 挂裸 stderr handler,抢先占位后其 basicConfig 变 no-op,业务 logger 单一信道不漂移;

@@ -17,7 +17,7 @@
 ## 模块规划(逐模块讨论填写,当前完成度;顺序后续可调)
 
 1. ✅ 架构与派生(含 1.4 运行形态:player/dev 启动参数分受众 + 无状态传输默认)
-2. ✅ 实现指导指南(必做清单 6 步 + 信息分层 / instructions / docstring / Field / 返回形状 / annotations / 测试;原「描述规范」章更名并账入任务清单,入口判定被否不收)
+2. ✅ 实现指南(§2.0 必做清单 6 步 + 信息分层 / instructions / docstring / Field / 返回形状 / annotations / 测试)
 3. ✅ 工具集实践推荐(四能力域清单;MCP 必须配套 skill 的分工;recognizer 最佳实践入 references/analyze_screen.md,确立每工具一文档模式)
 4. ✅ 日志(信道划分进程即身份 / server 三层配置骨架 / 排查消费路径)
 5. 收尾阶段:候选已清(引导通道裁掉由分工说明替代,部署接入不入正文,能力判定被否);待 description 校准 → GREEN 实测 → 终审
