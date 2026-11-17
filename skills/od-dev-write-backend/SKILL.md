@@ -170,6 +170,8 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 - **运行态**:`get_run_status`(统一查询,含当前节点与画面)/ `stop_run`(发停止信号);
 - **探查**:`list_applications` / `list_operations` / `describe_operation`(参数 schema)/ `describe_operation_flow`(dev,节点流转图)。
 
+`run_operation` 族的工作流(探查→核对→触发→跟踪)、参数规整规则、短名缓存、stop 信号语义读 `references/run_operation.md`。
+
 ### 3.4 建档与配置
 
 - **screen_info 维护**(dev 面):`create_screen` / `upsert_screen_area` / `delete_screen_area` / `list_screen_names` / `get_screen_detail`——经 server 写档案自动更新合并缓存,**禁手改 yml**(运行时加载的是合并缓存,手改分文件不生效);建档方法论归 `od-dev-screen-onboarding`;
