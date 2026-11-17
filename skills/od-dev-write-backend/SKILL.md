@@ -162,14 +162,16 @@ OneDragon 系 backend 的通用骨架工具面(系列共享的工具名按地基
 
 项目特化工具(游戏数据查询 / 账号接入等)不入通用骨架,按项目需求加,命名带资源前缀(如 SR 的 `character_lookup` / `relic_lookup` / `mys_*`)。
 
-### 3.2 tool 与 operation 的分工:哪些经 operation 提供
+### 3.2 tool 与 operation 的分工
 
-判据一句话:**单步原子 → tool;有编排 / 有游戏业务逻辑 → operation**。
+工具层与 operation 层各管一段,组合覆盖任务:
 
-- **tool 只做原子感知与原子操作**:一次调用一件事(截一张图 / 点一下 / 查一个状态),无内部流程编排。编排逻辑写进 tool = 复制 op 层职责,且把「多步流程」焊死在 server 代码里,改流程要重启 server。
-- **多步游戏内容流程(进副本 / 领奖励 / 打一场战斗)做成 operation**(`@operation_node` 节点图,经画面路由 / `round_by_*` 组织)——agent 经 `list_operations` / `describe_operation` 探查、`run_operation` 触发;写 op 的方法论归 `od-dev-write-operation`。
-- **也别让 agent 手搓原子 tool 序列完成固定流程**:原子组合只用于**探索期**(agent 拿点击 / 截图自主探路、走查新画面);走通的固定流程**沉淀成 op**——手搓序列每一步都可能在画面流转后断掉,固化流程是代码,有重试 / 验证 / 失败定位。
-- 运行触发的三种形态对应:一条龙全套(`run_one_dragon`)/ 独立应用(`run_standalone_app`)/ 单 op(`run_operation`)——后两者是「agent 自由组合 op」的入口。
+- **工具层**的定位(与 §3.1 基础工具面对应)是给 agent 四类能力:**看懂游戏画面**(analyze_screen 系)、**原始电脑操作**(click / key / drag / input)、**有游戏语义的操作**(如按建档路由自动导航)、**一条龙的运行与配置**(运行触发 / 运行态 / 配置族)。这是 backend 的固定能力域,**默认不新增**;
+- **operation 层封装游戏操作**:进副本 / 打战斗 / 玩法流程这类游戏内容,做成 op(`@operation_node` 节点图,自带画面流转、重试、验证),agent 经 `list_operations` / `describe_operation` 探查、`run_operation` 触发——写 op 归 `od-dev-write-operation`。
+
+**组合方式**:简单任务由配套 skill 教 agent 组合工具完成;复杂游戏流程直接触发 op,不手搓工具序列重建 op 已有的健壮性。
+
+**新增工具的演进判据**:工具面保持稳定,默认不新增;某个组合操作被高频使用(多个 skill 在重复教同样的组合序列)时,再把它提取成单独的 MCP tool,让 server 承担这个高频组合。
 
 ### 3.3 画面识别:agent 理解画面的基础能力
 
