@@ -136,54 +136,33 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 - **契约测试锁工具面**:dev 工具集 − player 工具集 == `DEV_ONLY_TOOLS` 名单(§1.4),防名单漂移;
 - **返回结构变更必同步**:改返回字段先 grep 消费点与测试断言值,测试红先判断是代码错还是期望过时,禁无脑改期望值。
 
-## 3. 常用基础工具
+## 3. 常用基础工具(当前推荐的工具实践)
 
-**分工前提:MCP 不是独立使用的系统**——server 只提供原子能力,**不做引导通道**(不设 prompts / usage-guide 之类的模板下发;旧设计已裁)。工具怎么组合、什么场景用哪些,由**配套 skill** 承载:每个玩法 / 任务域一份 skill,内部引用 MCP 工具组成操作流。新增工具时同步评估:它的使用引导归哪个 skill——没有就建 skill,别往 server 塞引导内容。
+**分工前提:MCP 不是独立使用的系统**——server 只提供原子能力,**不做引导通道**(不设 prompts / usage-guide 之类的模板下发)。工具怎么组合、什么场景用哪些,由**配套 skill** 承载:每个玩法 / 任务域一份 skill,内部引用 MCP 工具组成操作流。新增工具时同步评估:它的使用引导归哪个 skill——没有就建 skill,别往 server 塞引导内容。
 
-### 3.1 基础工具面:一个 backend 应默认提供
+游戏内容流程不做成工具——做成 **operation**(节点图自带画面流转 / 重试 / 验证,经 `run_operation` 触发),写 op 归 `od-dev-write-operation`。工具面保持稳定默认不新增;某个组合操作被高频使用(多个 skill 在重复教同样的组合序列)时,再提取成单独工具。
 
-OneDragon 系 backend 的通用骨架工具面(系列共享的工具名按地基级接口名保留;SR 实例:`mcp/app.py` 内联注册 + 各 `*_tools.py` 分组注册):
+### 3.1 游戏画面感知
 
-| 域 | 工具 | 一句话作用 |
-|---|---|---|
-| 游戏感知 | `check_game_window` | 窗口状态(在跑吗 / 是否激活 / 缩放) |
-| | `capture_game_screen` | 截图落盘回路径(喂视觉大模型用) |
-| | `analyze_screen` | 截图 + OCR + 建档画面匹配 → agent 理解画面(见 3.3) |
-| 游戏直接操作 | `open_game` / `close_game` | 开游戏(可选自动登录)/ 发关闭信号 |
-| | `click_game` / `key_tap` / `drag` / `input_text` | 原子输入:点击 / 按键 / 拖拽 / 文本输入(1080p 坐标,无内置等待) |
-| | `goto_screen` | 沿建档路由边自动导航到目标画面 |
-| 运行管理 | `run_one_dragon` / `run_standalone_app` / `run_operation` | 三种运行触发(见 3.2) |
-| | `list_applications` / `list_operations` / `describe_operation` / `describe_operation_flow`(dev) | 探查:能跑什么 / 参数 schema / 节点流转图 |
-| | `get_run_status` / `stop_run` | 统一运行态查询与停止(单跑道) |
-| screen_info 维护(dev 面) | `create_screen` / `upsert_screen_area` / `delete_screen_area` / `list_screen_names` / `get_screen_detail` | 画面建档的 CRUD 与查询 |
-| 配置收敛 | `list_app_configs` / `describe_config` / `get_config` / `set_config` / `add_config_item` / `delete_config_item` / `update_config_item` | 按 `app_id` 路由的配置读写,写穿缓存 + 写入前校验 |
-| | `update_game_config` | 框架级配置(语言 / 游戏路径) |
-| 引导 | `list_mcp_usage_guides` / `get_mcp_usage_guide` | prompt 模板以普通 tool 暴露(不会主动消费 prompts 的客户端的 `--help` 入口) |
+- **`check_game_window`**:窗口状态(在跑吗 / 是否激活 / 缩放)。一切操作的前置检查。
+- **`analyze_screen`**:agent 理解画面的主入口——截图 + OCR + 建档画面匹配(三层事实:建档命中可作操作依据 / OCR 只给坐标不给结论 / 画面特化识别器 extras)。**给大模型读图**用它的 `save_image=True` 参数:已截的同一帧落盘并回传 `screenshot_path`,视觉大模型按路径读图(覆盖建档盲区、复核识别结果),识别与读图同一帧。扩展与识别器写法读 `references/analyze_screen.md`。
 
-项目特化工具(游戏数据查询 / 账号接入等)不入通用骨架,按项目需求加,命名带资源前缀(如 SR 的 `character_lookup` / `relic_lookup` / `mys_*`)。
+### 3.2 游戏操作
 
-### 3.2 tool 与 operation 的分工
+- **原始输入**:`click_game` / `key_tap` / `drag` / `input_text`——1080p 坐标系,无内置等待,连续操作后 sleep 等动画;
+- **有游戏语义的操作**:`goto_screen`(沿建档路由边自动导航到目标画面,报「无路径」= 跳转边未建档,补 area 的 goto_list);
+- **游戏生命周期**:`open_game`(可选自动登录)/ `close_game`(发关闭信号)。
 
-工具层与 operation 层各管一段,组合覆盖任务:
+### 3.3 运行与探查
 
-- **工具层**的定位(与 §3.1 基础工具面对应)是给 agent 四类能力:**看懂游戏画面**(analyze_screen 系)、**原始电脑操作**(click / key / drag / input)、**有游戏语义的操作**(如按建档路由自动导航)、**一条龙的运行与配置**(运行触发 / 运行态 / 配置族)。这是 backend 的固定能力域,**默认不新增**;
-- **operation 层封装游戏操作**:进副本 / 打战斗 / 玩法流程这类游戏内容,做成 op(`@operation_node` 节点图,自带画面流转、重试、验证),agent 经 `list_operations` / `describe_operation` 探查、`run_operation` 触发——写 op 归 `od-dev-write-operation`。
+- **运行触发**:`run_one_dragon` / `run_standalone_app` / `run_operation`(三种形态:全套 / 单应用 / 单 op);
+- **运行态**:`get_run_status`(统一查询,含当前节点与画面)/ `stop_run`(发停止信号);
+- **探查**:`list_applications` / `list_operations` / `describe_operation`(参数 schema)/ `describe_operation_flow`(dev,节点流转图)。
 
-**组合方式**:简单任务由配套 skill 教 agent 组合工具完成;复杂游戏流程直接触发 op,不手搓工具序列重建 op 已有的健壮性。
+### 3.4 建档与配置
 
-**新增工具的演进判据**:工具面保持稳定,默认不新增;某个组合操作被高频使用(多个 skill 在重复教同样的组合序列)时,再把它提取成单独的 MCP tool,让 server 承担这个高频组合。
-
-### 3.3 画面识别:agent 理解画面的基础能力
-
-`analyze_screen` 是 agent 理解画面游戏含义的**唯一入口**——agent 直接看截图只能看到像素,看不懂游戏语义;「这块区域是什么按钮 / 这个数字是什么资源」的语义只能由 server 经建档给出(§2 的领域事实原则)。
-
-它给三层事实:
-
-1. **建档命中**(可作操作依据):已建档 screen_info 的 area 实测结果——area 名携带建档时确认过的语义;
-2. **OCR 坐标**:「哪里有什么字」的精确坐标;无建档背书时不推断业务含义;
-3. **画面特化识别器 extras**:画面精准命中后,按画面名调注册的额外识别器,回传该画面特有的结构化领域事实(机制见项目仓 `architecture.md`;新增识别器见 `screen-recognizers.md`)。
-
-能力边界与解读纪律**写进工具描述**(每次工具选择必然可见):识别是「部分识别」非画面全貌、散落 OCR 只给坐标不给结论、建档盲区靠读图补且建档确认后才可信。画面建档本身的方法论(怎么建 area / 模板 / id_mark)归 `od-dev-screen-onboarding`,本 skill 不重复。给画面加**额外识别器(recognizer)**时,读 `references/analyze_screen.md`(该工具的扩展最佳实践:接入三步 / 并发纯读等硬约束)——后续每个工具的最佳实践,均按「一个工具一个独立文档」放 `references/<工具名>.md`。
+- **screen_info 维护**(dev 面):`create_screen` / `upsert_screen_area` / `delete_screen_area` / `list_screen_names` / `get_screen_detail`——经 server 写档案自动更新合并缓存,**禁手改 yml**(运行时加载的是合并缓存,手改分文件不生效);建档方法论归 `od-dev-screen-onboarding`;
+- **配置收敛**:`list_app_configs` / `describe_config` / `get_config` / `set_config` / `add_config_item` / `delete_config_item` / `update_config_item`(按 `app_id` 路由,写穿缓存 + 写入前校验)+ `update_game_config`(框架级:语言 / 游戏路径)。改用户配置一律走这族(校验收敛在一处),不让 agent 直改 YAML。
 
 ## 4. 日志
 
