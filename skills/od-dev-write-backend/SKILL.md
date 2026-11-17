@@ -42,7 +42,18 @@ backend 从里到外三层,职责判据各一句话:
 
 架构现状细节(方法表 / 模块布局 / 画面识别器机制)读项目仓 `architecture.md`;启动方式 / 端口 / 开机自启读 `entry.md`。
 
-## 2. 描述规范(instructions 与工具契约)
+## 2. 实现指导指南
+
+### 新增 / 修改一个工具的必做清单
+
+> 没做完这 6 步不算改完;每步判据一句话,细则见后文对应节。
+
+1. ☐ **backend 收敛层方法**:能力落 backend(落层判据见 §1.1);方法先 `_ensure_ready`,返回传输无关 dataclass。
+2. ☐ **`*Out` 输出模型**:字段语义写在 `Field(description)`(§2.5),`from_backend(**asdict)` 一步转换。
+3. ☐ **写 MCP tool**:对照四规范——docstring 三要素(§2.3)/ 参数 Field 选参(§2.4)/ 返回形状单一与异常通道(§2.5)/ annotations 双标(§2.6)。
+4. ☐ **HTTP 对称评估**:两个适配器的消费者都用 → 补 `/game/*` 端点(同 backend 方法,HTTP 侧 asdict 序列化);只有 MCP 用 → 跳过本步。
+5. ☐ **测试**:测试仓(`sr-od-test/test/sr_od/backend/`)对齐断言(mock backend 工厂模式,§2.7);返回结构变更必同步。
+6. ☐ **重启 server 验证**:改任何 Python 代码必须重启才生效(server 进程缓存模块与实例);重启后用清单类工具确认注册,实调一次核对返回。
 
 ### 2.1 信息分层:每条信息唯一的家
 
@@ -116,6 +127,14 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 | 不可逆 / 破坏性 | `destructiveHint=True` | 删 area / 关游戏 |
 
 ⚠️ **字段名 camelCase**(`readOnlyHint` / `destructiveHint`,与 JSON wire 一致)——snake_case 会被 pydantic 当 extra 静默忽略、标注失效。`openWorldHint` / `idempotentHint` 判据:只在「客户端会因此改变确认 / 缓存策略」时才标,本项目工具操作本地游戏运行时,默认不标。
+
+### 2.7 测试:mock backend 工厂 + 序列化层冒烟
+
+工具层测试**不连真游戏**——`make_*(backend)` 工厂 + `MagicMock` backend 注入,直接调用 tool 函数断言委托与返回(SR 锚点:`sr-od-test/test/sr_od/backend/test_mcp_app.py` 的 `_mock_backend` / `make_get_run_status` 直调模式)。三个要点:
+
+- **序列化层冒烟**:带 outputSchema 的工具,测试要做「调用 fn → jsonschema 校验返回」——函数层断言绕过 FastMCP 序列化层,注解与实际返回不符会在真客户端炸(H1 教训,已有对应测试锁全部带 schema 工具);
+- **契约测试锁工具面**:dev 工具集 − player 工具集 == `DEV_ONLY_TOOLS` 名单(§1.4),防名单漂移;
+- **返回结构变更必同步**:改返回字段先 grep 消费点与测试断言值,测试红先判断是代码错还是期望过时,禁无脑改期望值。
 
 ## 3. 常用基础工具
 
