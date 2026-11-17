@@ -22,7 +22,7 @@
 4. ✅ 日志(信道划分进程即身份 / server 三层配置骨架 / 排查消费路径)
 5. 收尾阶段:候选已清(引导通道裁掉由分工说明替代,部署接入不入正文,能力判定被否);待 description 校准 → GREEN 实测 → 终审
 
-可复用素材:SR 仓 `docs/develop/sr_od/backend/` 两篇(design-principles.md / mcp-implementation.md,与已删旧 references 同构)——重建各模块时以讨论定稿为准收编,不整块照搬。
+素材归宿:SR 仓原 design-principles.md / mcp-implementation.md / mcp.md 三篇已删除(2026-11-17,SR 仓 3eb73bec4),方法论单一源 = 本 skill;mcp.md 独有的接入配置 / 开机自启折进 SR 仓 entry.md。
 
 ## 状态
 
