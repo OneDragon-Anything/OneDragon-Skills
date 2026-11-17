@@ -162,6 +162,38 @@ OneDragon 系 backend 的通用骨架工具面(系列共享的工具名按地基
 
 能力边界与解读纪律**写进工具描述**(每次工具选择必然可见):识别是「部分识别」非画面全貌、散落 OCR 只给坐标不给结论、建档盲区靠读图补且建档确认后才可信。画面建档本身的方法论(怎么建 area / 模板 / id_mark)归 `od-dev-screen-onboarding`,本 skill 不重复。
 
+## 4. 日志
+
+### 4.1 信道划分:进程即文件身份
+
+日志按**写它的进程**分流,不按内容——GUI 与 server 常同时跑,混写同一文件会导致按天轮转时 rename 失败(文件被另一进程持有)且无法归因。三文件对照(SR 实例,全部在项目根 `.log/`):
+
+| 文件 | 装什么 |
+|---|---|
+| `log.txt` | GUI 进程日志(含 GUI 里跑的 op),按天轮转 |
+| `mcp_server.log` | MCP server 运行日志:框架日志 + **server 里跑的 op 日志**,按天轮转 |
+| `stdout.log` | server 进程的 stdout/stderr 流:启动现场 / 崩溃 traceback / 绕过 logging 的直接打印,**不参与轮转**(每次启动重开) |
+
+判据:新进程入口照此配专属日志文件,不给两进程留同路径。`stdout.log` 的写入方是**拉起 server 的启动方**(启动脚本 / daemon / GUI 服务页重定向子进程标准流),server 自己不知道这个文件——它有内容基本等于「启动早期出事了或崩了」。
+
+### 4.2 server 三层日志配置(搭 backend 照抄)
+
+入口在 Context 构造前按序做三层(SR 锚点:`entry/server.py` 的三个 `_configure_*` 函数,每层为什么的因果看该文件注释):
+
+1. **框架 logger 分流**:框架 logger 切到 server 专属日志文件并**关 console handler**——不关则框架日志双写进 stdout 流,进程身份失真;
+2. **root logger 抢先挂同文件 handler**:第三方库(如 MCP SDK)构造时会 `basicConfig` 给 root 挂裸 stderr handler,抢先占位后其 basicConfig 变 no-op,业务 logger 单一信道不漂移;
+3. **uvicorn logger 族兜底路由**:上一层「root 已被占位则跳过」的分支下,显式给 uvicorn logger 族挂同文件 handler 并关传播。
+
+⚠️ **编码坑**:stdout 被重定向到文件时 Windows 默认 locale(GBK)编码,中文变乱码——入口先 `reconfigure(encoding='utf-8')` 再干活。
+
+### 4.3 排查时的日志消费路径
+
+MCP 工具**不返回日志正文**——读日志是智能体自己的事(读运行时文件),工具只给锚点(`get_run_status` 返回 `started_at`,可作 tail 定位起点)。排查顺序:
+
+1. **先确认这次运行从哪个入口触发**:`get_run_status` 的 `source` 字段(`mcp` / `http` / GUI)——同一个 op 两个入口都能跑,日志落各自进程文件;
+2. **按问题选文件**:查 server 行为 / op 运行过程 → `mcp_server.log`;查启动失败 / 崩溃 → `stdout.log`;查 GUI 里跑的 → GUI 日志文件;
+3. tail 时用 `started_at` 对齐当次现场(`stdout.log` 尾部可能来自历史启动,勿作当次判读)。
+
 ### 1.4 运行形态:受众分模式 + 无状态传输
 
 MCP server 的受众定位分**两类**,靠**启动参数**区分,不做配置文件或代码级开关:

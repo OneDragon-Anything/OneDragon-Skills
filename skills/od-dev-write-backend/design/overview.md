@@ -19,7 +19,8 @@
 1. ✅ 架构与派生(含 1.4 运行形态:player/dev 启动参数分受众 + 无状态传输默认)
 2. ✅ 描述规范(instructions 写全局口径 / 信息分层路由表 / docstring 三要素 / Field 选参 / 返回形状单一与异常通道 / annotations 双标)
 3. ✅ 常用基础工具(基础工具面清单 / tool 与 operation 分工 / 画面识别基础能力)
-4. 后续模块与用户讨论中——候选:能力判定流(该不该做 tool)/ 落地任务流 / 运维
+4. ✅ 日志(信道划分进程即身份 / server 三层配置骨架 / 排查消费路径)
+5. 后续模块与用户讨论中——候选:能力判定流(该不该做 tool)/ 落地任务流 / 运维杂项
 
 可复用素材:SR 仓 `docs/develop/sr_od/backend/` 两篇(design-principles.md / mcp-implementation.md,与已删旧 references 同构)——重建各模块时以讨论定稿为准收编,不整块照搬。
 
