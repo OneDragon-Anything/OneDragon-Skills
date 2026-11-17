@@ -182,7 +182,7 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 ### 3.4 建档与配置
 
 - **screen_info 维护**:`create_screen` / `upsert_screen_area` / `delete_screen_area`(三个写操作属 dev 面)+ `list_screen_names` / `get_screen_detail`(玩家面)——经 server 写档案自动更新合并缓存,**禁手改 yml**(运行时加载的是合并缓存,手改分文件不生效);建档方法论归 `od-dev-screen-onboarding`;
-- **配置收敛**:`list_app_configs` / `describe_config` / `get_config` / `set_config` / `add_config_item` / `delete_config_item` / `update_config_item`(按 `app_id` 路由,写穿缓存 + 写入前校验)+ `update_game_config`(框架级配置,键集随项目:SR 现为语言 / 游戏路径)。改用户配置一律走这族(校验收敛在一处),不让 agent 直改 YAML。
+- **配置收敛**:`list_app_configs` / `describe_config` / `get_config` / `set_config` / `add_config_item` / `delete_config_item` / `update_config_item`(按 `app_id` 路由,写穿缓存 + 写入前校验)+ `update_game_config`(框架级配置,键集随项目,以该工具参数的 Field description 为单一源)。改用户配置一律走这族(校验收敛在一处),不让 agent 直改 YAML。
 
 ### 3.5 封装游戏操作
 
