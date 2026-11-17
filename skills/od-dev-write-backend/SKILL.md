@@ -140,8 +140,6 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 
 **分工前提:MCP 不是独立使用的系统**——server 只提供原子能力,**不做引导通道**(不设 prompts / usage-guide 之类的模板下发)。工具怎么组合、什么场景用哪些,由**配套 skill** 承载:每个玩法 / 任务域一份 skill,内部引用 MCP 工具组成操作流。新增工具时同步评估:它的使用引导归哪个 skill——没有就建 skill,别往 server 塞引导内容。
 
-游戏内容流程不做成工具——做成 **operation**(节点图自带画面流转 / 重试 / 验证,经 `run_operation` 触发),写 op 归 `od-dev-write-operation`。工具面保持稳定默认不新增;某个组合操作被高频使用(多个 skill 在重复教同样的组合序列)时,再提取成单独工具。
-
 ### 3.1 游戏画面感知
 
 - **`check_game_window`**:窗口状态(在跑吗 / 是否激活 / 缩放)。一切操作的前置检查。
@@ -163,6 +161,10 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 
 - **screen_info 维护**(dev 面):`create_screen` / `upsert_screen_area` / `delete_screen_area` / `list_screen_names` / `get_screen_detail`——经 server 写档案自动更新合并缓存,**禁手改 yml**(运行时加载的是合并缓存,手改分文件不生效);建档方法论归 `od-dev-screen-onboarding`;
 - **配置收敛**:`list_app_configs` / `describe_config` / `get_config` / `set_config` / `add_config_item` / `delete_config_item` / `update_config_item`(按 `app_id` 路由,写穿缓存 + 写入前校验)+ `update_game_config`(框架级:语言 / 游戏路径)。改用户配置一律走这族(校验收敛在一处),不让 agent 直改 YAML。
+
+### 3.5 封装游戏操作
+
+游戏操作优先做成 **operation**(节点图自带画面流转 / 重试 / 验证,写法归 `od-dev-write-operation`),由 MCP 工具 `run_operation` 触发,经 `list_operations` / `describe_operation` 探查。某个 operation 被高频使用时,再提升为单独的 MCP 工具。
 
 ## 4. 日志
 
