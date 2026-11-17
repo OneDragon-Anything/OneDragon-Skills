@@ -18,9 +18,9 @@
 
 1. ✅ 架构与派生(含 1.4 运行形态:player/dev 启动参数分受众 + 无状态传输默认)
 2. ✅ 实现指导指南(必做清单 6 步 + 信息分层 / instructions / docstring / Field / 返回形状 / annotations / 测试;原「描述规范」章更名并账入任务清单,入口判定被否不收)
-3. ✅ 常用基础工具(基础工具面清单 / tool 与 operation 分工 / 画面识别基础能力)
+3. ✅ 常用基础工具(工具面清单 / tool 与 operation 分工 / 画面识别;分工说明:MCP 不做引导通道必须配套 skill;recognizer 最佳实践入 references/analyze_screen.md,确立每工具一文档模式)
 4. ✅ 日志(信道划分进程即身份 / server 三层配置骨架 / 排查消费路径)
-5. 后续模块与用户讨论中——候选:能力判定流(该不该做 tool)/ 落地任务流 / 运维杂项
+5. 收尾阶段:候选已清(引导通道裁掉由分工说明替代,部署接入不入正文,能力判定被否);待 description 校准 → GREEN 实测 → 终审
 
 可复用素材:SR 仓 `docs/develop/sr_od/backend/` 两篇(design-principles.md / mcp-implementation.md,与已删旧 references 同构)——重建各模块时以讨论定稿为准收编,不整块照搬。
 
