@@ -25,8 +25,9 @@
 | design/decisions/ | ADR(仅用户命令建立):0001=多 agent 并行提交不引入 GIT_INDEX_FILE 私有索引提交工具(新模型的并行安全边界正是其方案 A,继续生效) |
 
 编排者工作台(项目过程档案目录下 `autonomous/<开工日期-主题>/`):lines.md 在飞线登记表
-(裁判官输入源/恢复锚/收口清单,格式经脚本校验)+occupancy 实机占用登记+surfaces 最小申报
-+adjudications 裁决档+reviews 轻线验收+terminal 终态记录。
+(裁判官输入源/恢复锚/收口清单,格式经脚本校验)+occupancy 实机占用登记+agents.log 子
+agent 生命周期计数+surfaces 最小申报+adjudications 裁决档+reviews 轻线验收+terminal
+终态记录。
 
 ## 内容成员判据(什么内容收进本 skill)
 
@@ -117,5 +118,6 @@
 
 ## 状态
 
-draft(2026-11-19 全量重写为线模型;两轮对抗收敛后落地,重写过程稿与对抗报告已删——
-考古走 git 历史;实测与终审未跑)。
+validated(2026-11-19 线模型全量重写:两轮设计对抗收敛后落地,实测[场景 1/4 演练]+终审+
+复检全闭合;场景 3/5/6/7 未单测,复用前按 evals/TESTS.md 补测;重写过程稿与对抗报告已删,
+考古走 git 历史与本仓 .debug 过程档案)。
