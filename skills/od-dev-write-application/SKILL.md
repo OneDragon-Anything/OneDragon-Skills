@@ -184,7 +184,7 @@ app 级的编排设计稿(对标 op 开发里的 nodes.md):把四段式骨架(§
 ### 5.4 未知状态与运行期发现
 
 - 摸不到的形态(随机态 / 罕见态)记未知项不硬等,留给运行期:停机钩子捕获(`od-dev-stop-hooks`)或现场建档(`od-dev-screen-onboarding`),下一轮迭代补上;
-- 跨会话的多轮迭代用 `od-dev-progress-tracking` 记进度账,防丢上下文。
+- 跨会话的多轮迭代用 `od-dev-run-iteration` 的迭代目录接续(tasks.md 记进度),防丢上下文。
 
 ### 5.5 收敛
 

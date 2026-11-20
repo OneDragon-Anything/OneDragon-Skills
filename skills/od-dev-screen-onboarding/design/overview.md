@@ -14,7 +14,7 @@
 - 运行时识别(框架 screen matching 自己跑);
 - gameplay 跨画面流程文档(归 `docs/game/gameplay/`,本 skill 只管单画面;重 app 的玩法建档触发 `od-dev-write-application` §1);
 - 整 screen 级 CRUD(增删整个画面,本 skill 只 area 级);
-- 任务账本 / 进度结构(od-dev-progress-tracking;本 skill 不内置进度模板);
+- 迭代与迭代内进度(od-dev-run-iteration;本 skill 不内置进度模板);
 - **本游戏特定的操作事实**(交互标记约定如「名字旁三角形=可交互」、导航副作用如「传送后朝向继承」)归消费方项目的画面约定 doc,不在本 skill 硬编码(规范 4:具体游戏事实归 doc 不归 skill)。本 skill 只记「这类约定存在、建档前查它」的方法论;例子已匿名化,只留通用结论。
 
 ## 结构(2026-11-12 重构后)

@@ -33,7 +33,7 @@ OneDragon 框架上「写 / 改 / 调试**一个 Application**」的方法论 sk
 - 从零做新玩法全程 → 本 skill(原 gameplay-automation 职责已并入)。
 - 画面建档 / screen_info area → `od-dev-screen-onboarding`。
 - 用户反馈的运行失败排查 → `od-dev-debug-automation`。
-- 任务账本 / 进度结构 → `od-dev-progress-tracking`(本 skill 不内置进度模板)。
+- 迭代与迭代内进度 → `od-dev-run-iteration`(本 skill 不内置进度模板)。
 - app 设计文档组织 → 所在项目文档规范(本 skill 不内置文档方法论)。
 
 ## 构成(文件结构)
