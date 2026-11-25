@@ -1,6 +1,6 @@
 ---
 name: od-dev-writing-skills
-description: 当要创建 skill、编辑/修改 skill、写 SKILL.md、测试/实测/验证 skill(含挂载后能否触发的验证)、用户要求编写或修改 skill 的 ADR(design/decisions/ 下的决策记录)、问 skill 带哪些文件/内容怎么写,或开发中用某 skill 发现缺口(gap)想写规范反馈时用。凡是涉及写/改 skill、skill 的 ADR、skill 测试或规范反馈的请求,即使用户没点名本 skill,也先用本 skill。英文:create/author/edit a skill、write SKILL.md、test/validate a skill、write/edit a skill ADR (architecture decision record) when the user asks、skill structure、or write structured feedback on a skill gap。写 AGENTS.md / CLAUDE.md 类常驻入口文件 → od-dev-writing-agent-instructions;纯使用已有 skill 不触发。
+description: 当要创建 skill、编辑/修改 skill、写 SKILL.md、测试/实测/验证 skill(含挂载后能否触发的验证)、用户要求编写或修改 skill 的 ADR(design/decisions/ 下的决策记录)、问 skill 带哪些文件/内容怎么写(含给游戏玩家用的 skill 怎么组织、玩法指引怎么写),或开发中用某 skill 发现缺口(gap)想写规范反馈时用。凡是涉及写/改 skill、skill 的 ADR、skill 测试或规范反馈的请求,即使用户没点名本 skill,也先用本 skill。英文:create/author/edit a skill、write SKILL.md、test/validate a skill、write/edit a skill ADR (architecture decision record) when the user asks、skill structure、or write structured feedback on a skill gap。写 AGENTS.md / CLAUDE.md 类常驻入口文件 → od-dev-writing-agent-instructions;纯使用已有 skill 不触发。
 ---
 
 # 编写项目 skill
@@ -13,7 +13,7 @@ description: 当要创建 skill、编辑/修改 skill、写 SKILL.md、测试/�
 
 - **对话里已有现成做法时,先提取成文**:用户说「把这个变成 skill」,指的往往是当前对话里已经跑通过的一套做法 → 先从对话历史提取:用了什么工具、步骤顺序、用户做过的纠正、输入输出格式;缺的部分列出来让用户补。
 - **四问**(问清意图):
-  1. 这个 skill 要让 agent 能**做什么**、给谁用(游戏玩家 / 开发者,见 §4.3)?
+  1. 这个 skill 要让 agent 能**做什么**、给谁用(游戏玩家 / 开发者,见 §4.3)?给游戏玩家用的,写法另有一份,见 references/player-skill.md。
   2. **什么时候触发**?(用户会说什么话、什么场景下用)
   3. 期望的**产出**是什么形态?
   4. **要不要测试**?(产出可以客观验证的建议测;主观产出的通常不用——给建议,用户定)
@@ -173,7 +173,7 @@ description: 当要创建 skill、编辑/修改 skill、写 SKILL.md、测试/�
 
 1. ☐ **需求确认**:该不该建 + 四问 + 边界 / 成功标准,**用户确认后才动笔**(§1)
 2. ☐ **定位**:查兄弟 skill 防重叠(重叠的引用而非重复);编辑已有 skill 先读它的 design/overview,防改出与既有设计矛盾的内容(§1)
-3. ☐ **写 SKILL.md**:frontmatter → 正文 → 清单(§2-§4)
+3. ☐ **写 SKILL.md**:frontmatter → 正文 → 清单(§2-§4);游戏玩家 skill 先读 references/player-skill.md
 4. ☐ **写 design/overview**(§5)
 5. ☐ **初查(自查)**:快速过一遍文末完工检查表,只求挡住低级漏项;盲区类问题(黑话 / 残留 / 因果跳跃)留给第 8 步外部审
 6. ☐ **测试**:改了实质指令 → 起干净子 agent 实测一轮(§6)
