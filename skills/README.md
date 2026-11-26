@@ -11,8 +11,6 @@ OneDragon 公共开发类 skill(`od-dev-*`)。每个 skill 一个目录:`SKILL.m
 | `od-dev-pr-review` | 审查/验证一个 open PR 是否可合并(L0 分诊 → L1/L2 总做 → L3/L4 按类型;游戏流程类 L4 live 硬性;框架语义必查项) |
 | `od-dev-pr-finishing` | 把已开的 PR 推到完善可合并(checks / CodeRabbit review / 清 unresolved thread / 跨仓 PR 协同) |
 | `od-dev-screen-onboarding` | 游戏画面建档(screen_info area / 模板);调试撞陌生画面先建档再改;坐标获取与模板精准定位(§4.5) |
-| `od-dev-deciding-a-fix` | bug 已定位后决定怎么修(介入点选型 / 根因挖多深 / 临时 vs 永久 / 多方案横评) |
-| `od-dev-debug-automation` | 排查运行中的自动化 bug(用户反馈跑失败的事后法证:分进程找日志 / run_record 判死活 / 节点流转定位 / 识别参数专项) |
 | `od-dev-write-application` | 新建 / 修改 / 调试 Application(把 Operation 组合成可运行 app) |
 | `od-dev-write-backend` | 开发 / 修改 MCP backend(tool 能力边界判定 / 设计原则 / 实现规范 / 画面额外识别器) |
 | `od-dev-release-ci` | 发布管线与 CI(构建→签名→发布→分发 / 测试仓联动三层 fallback;ZZZ 领先版提炼 + SR 落后点台账) |
@@ -22,4 +20,4 @@ OneDragon 公共开发类 skill(`od-dev-*`)。每个 skill 一个目录:`SKILL.m
 
 ## 部分安装说明
 
-skill 间有互引(单一源设计,刻意不复制内容):开发三件套(screen-onboarding / write-application / write-operation)+ 完整迭代入口(od-dev-run-iteration,迭代内进度用它)存在**文件级**互引(如 framework-pitfalls 只在 write-operation),**建议整套装**;writing-skills / writing-agent-instructions / deciding-a-fix 相对独立,可单装(deciding-a-fix 软引 write-operation / screen-onboarding);PR 对(pr-review / pr-finishing)互相路由,**成对装**(pr-review 软引 screen-onboarding);debug-automation 软引 write-operation / screen-onboarding / deciding-a-fix;两个基础设施域 skill(mcp-backend / release-ci)相对独立,可单装(分别软引开发链 / PR 对)。
+skill 间有互引(单一源设计,刻意不复制内容):开发三件套(screen-onboarding / write-application / write-operation)+ 完整迭代入口(od-dev-run-iteration,迭代内进度用它)存在**文件级**互引(如 framework-pitfalls 只在 write-operation),**建议整套装**;writing-skills / writing-agent-instructions 相对独立,可单装;PR 对(pr-review / pr-finishing)互相路由,**成对装**(pr-review 软引 screen-onboarding);两个基础设施域 skill(mcp-backend / release-ci)相对独立,可单装(分别软引开发链 / PR 对)。

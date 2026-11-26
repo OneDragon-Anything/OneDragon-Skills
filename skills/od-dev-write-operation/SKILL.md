@@ -1,6 +1,6 @@
 ---
 name: od-dev-write-operation
-description: 当要在一条龙(OneDragon)框架上**新建、修改或调试单个 Operation** 时用 —— 写一个 op(用 `@operation_node` 声明节点、用 `round_by_*` 做画面判定与点击、返回 round 结果),或改/修已有 op 的逻辑与 bug;含 op 作为 MCP 可运行单元暴露给 agent 探查调用的写法契约(放置位置/类名/构造函数签名/docstring 使用说明)——「写一个给 MCP agent 用的 op」也用本 skill,即使没明说。Use when writing, modifying, or debugging a single Operation on the OneDragon framework, incl. fixing its logic/bugs, incl. ops meant to be invoked by MCP agents. 不触发:搭/改 app 骨架与配置(od-dev-write-application,含从零做新玩法全程)、bug 已知故障机制后决定怎么修(od-dev-deciding-a-fix)、用户反馈的运行失败排查(od-dev-debug-automation)、MCP 工具本身的实现(od-dev-write-backend)。
+description: 当要在一条龙(OneDragon)框架上**新建、修改或调试单个 Operation** 时用 —— 写一个 op(用 `@operation_node` 声明节点、用 `round_by_*` 做画面判定与点击、返回 round 结果),或改/修已有 op 的逻辑与 bug;含 op 作为 MCP 可运行单元暴露给 agent 探查调用的写法契约(放置位置/类名/构造函数签名/docstring 使用说明)——「写一个给 MCP agent 用的 op」也用本 skill,即使没明说。Use when writing, modifying, or debugging a single Operation on the OneDragon framework, incl. fixing its logic/bugs, incl. ops meant to be invoked by MCP agents. 不触发:搭/改 app 骨架与配置(od-dev-write-application,含从零做新玩法全程)、MCP 工具本身的实现(od-dev-write-backend)。
 ---
 
 # 写 / 改 / 调试单个 Operation(OneDragon)
@@ -243,7 +243,7 @@ OneDragon 的 Operation(下文简称 op)是**节点图状态机**:一个 op = �
 
 ### 调试路径(9.1-9.5)
 
-> 铁律:只有明确复现流程,才能修改。详细排查日志，以及使用 `analyze_screen` 和亲自看图了解画面，定位根因并尝试复现。你不在场的事后排查归 `od-dev-debug-automation`。
+> 铁律:只有明确复现流程,才能修改。详细排查日志，以及使用 `analyze_screen` 和亲自看图了解画面，定位根因并尝试复现。
 > 日志纪律的完整展开(reader 输出契约 / 预料外画面调研 / 钩子代码手法 / 画面定型门)见 `references/runtime-craft.md`。
 
 **9.1 定位根因(不猜)**:
@@ -266,8 +266,6 @@ OneDragon 的 Operation(下文简称 op)是**节点图状态机**:一个 op = �
 - app 产品化(factory / config / GUI / run-record / app 编排)→ `od-dev-write-application`
 - 建一张屏的机制 → `od-dev-screen-onboarding`
 - MCP 探查工具(list/describe/run operation)的实现与 backend 设计 → `od-dev-write-backend`(本 skill 只管「写 op 时满足探查契约」)
-- 修复决策(已定位后怎么修:介入点 / 根因深度 / 临时 vs 永久 / 多方案)→ `od-dev-deciding-a-fix`
-- 用户反馈的运行失败排查(你不在场,从零重建现场)→ `od-dev-debug-automation`
 
 ## 11. 写完自检
 

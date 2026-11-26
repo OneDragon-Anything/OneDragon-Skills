@@ -13,5 +13,4 @@
 ## 负例问法(看着相关但不应触发本 skill)
 
 - 「帮我用 MCP 工具打开游戏跑一条龙」——工具**使用**,玩家场景 → sr-od 玩家 skill / guide,不是 backend 开发
-- 「op 跑到一半卡住了,帮我排查」→ od-dev-debug-automation
 - 「给某某画面建个 area / 加个模板」→ od-dev-screen-onboarding

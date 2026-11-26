@@ -1,6 +1,6 @@
 ---
 name: od-dev-write-backend
-description: 当要在一条龙(OneDragon)框架上开发或修改项目 backend 的对外能力层时用——新增/修改/删除 MCP tool、HTTP /game/* 端点、backend 收敛层方法、*Out 返回 schema、给 analyze_screen 这类工具加扩展(如画面识别器),从零搭建 backend 架构(Context 派生/运行槽/entry 装配/日志分流),调整 server 行为(运行模式/传输/无状态模式),以及改完后的测试与重启验证。英文:develop OneDragon project backend, add/modify MCP tool or HTTP endpoint, backend context derivation, server transport/mode changes。不触发:写游戏玩法 op(od-dev-write-operation,含 op 作为 MCP 可运行单元的写法契约)、用 MCP 工具排查运行 bug(od-dev-debug-automation)、画面建档(od-dev-screen-onboarding)。
+description: 当要在一条龙(OneDragon)框架上开发或修改项目 backend 的对外能力层时用——新增/修改/删除 MCP tool、HTTP /game/* 端点、backend 收敛层方法、*Out 返回 schema、给 analyze_screen 这类工具加扩展(如画面识别器),从零搭建 backend 架构(Context 派生/运行槽/entry 装配/日志分流),调整 server 行为(运行模式/传输/无状态模式),以及改完后的测试与重启验证。英文:develop OneDragon project backend, add/modify MCP tool or HTTP endpoint, backend context derivation, server transport/mode changes。不触发:写游戏玩法 op(od-dev-write-operation,含 op 作为 MCP 可运行单元的写法契约)、画面建档(od-dev-screen-onboarding)。
 ---
 
 # 开发 OneDragon 项目 backend(MCP/HTTP 对外能力层)

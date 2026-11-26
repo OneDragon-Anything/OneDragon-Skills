@@ -183,7 +183,7 @@ app 级的编排设计稿(对标 op 开发里的 nodes.md):把四段式骨架(§
 
 ### 5.4 未知状态与运行期发现
 
-- 摸不到的形态(随机态 / 罕见态)记未知项不硬等,留给运行期:停机钩子捕获(`od-dev-stop-hooks`)或现场建档(`od-dev-screen-onboarding`),下一轮迭代补上;
+- 摸不到的形态(随机态 / 罕见态)记未知项不硬等,留给运行期:停机钩子捕获或现场建档(`od-dev-screen-onboarding`),下一轮迭代补上;
 - 跨会话的多轮迭代用 `od-dev-run-iteration` 的迭代目录接续(tasks.md 记进度),防丢上下文。
 
 ### 5.5 收敛
@@ -240,7 +240,6 @@ app 的配置写规范(`YamlConfig` 子类,写法见 §4.4 与 `references/confi
 | 单个 op 内部(节点流转 / 识别 / 读数) | `od-dev-write-operation` §9 修改与调试 |
 | 串联层(编排顺序 / 分支路由 / 主界面衔接) | 本 skill:回 §4 改 application-flow 与节点图 |
 | 产品化层(配置 / GUI / 注册 / 运行记录) | 本 skill:查 §4.4 对应步 + reference |
-| 用户反馈的运行失败(你不在运行现场) | `od-dev-debug-automation` |
 
 ### 10.2 app 常见症状速查
 
@@ -266,7 +265,6 @@ app 的配置写规范(`YamlConfig` 子类,写法见 §4.4 与 `references/confi
 
 - 写 / 改 / 调试**单个 Operation** → `od-dev-write-operation`(app 复用它)
 - 画面建档 / screen_info 维护 → `od-dev-screen-onboarding`
-- 用户反馈的运行失败排查 → `od-dev-debug-automation`
 
 ## 13. 写完自检
 

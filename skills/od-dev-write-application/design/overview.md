@@ -32,7 +32,6 @@ OneDragon 框架上「写 / 改 / 调试**一个 Application**」的方法论 sk
 - 单 op 写法(节点图 / `round_by_*` / 画面判定 / 修改调试)→ `od-dev-write-operation`(app 复用同一套;app 节点图与 round 规范全量同守它,本 skill 不复述)。
 - 从零做新玩法全程 → 本 skill(原 gameplay-automation 职责已并入)。
 - 画面建档 / screen_info area → `od-dev-screen-onboarding`。
-- 用户反馈的运行失败排查 → `od-dev-debug-automation`。
 - 迭代与迭代内进度 → `od-dev-run-iteration`(本 skill 不内置进度模板)。
 - app 设计文档组织 → 所在项目文档规范(本 skill 不内置文档方法论)。
 

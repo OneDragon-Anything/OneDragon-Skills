@@ -82,7 +82,7 @@ draft(2026-11-20 调度差异层重写:迭代口径单一源改指 od-dev-run-it
 ## 负例问法(不应触发)
 
 1. 「帮我跑一下这个 op」/「修一下这个 bug」——单次任务,无多轮自主推进,不触发(走
-   od-dev-write-operation / od-dev-debug-automation)。
+   od-dev-write-operation)。
 2. 「下一步该做 X 还是 Y?」——用户在场逐项确认的模式,不触发。
 
 ## 挂载验证

@@ -34,7 +34,6 @@ OneDragon 框架上「写 / 改 / 调试**单个 Operation**」的方法论 skil
 - 从零做新玩法全程 → `od-dev-write-application`(它引用本 skill 的 practices/loop-driven-op.md 与 references/framework-pitfalls.md)
 - app 产品化 → `od-dev-write-application`
 - 建一张屏的机制 → `od-dev-screen-onboarding`(②开工前前置加载;建档/纠档手法全归它)
-- 修复决策 → `od-dev-deciding-a-fix`;不在场的事后排查 → `od-dev-debug-automation`
 
 ## 构成(文件结构)
 

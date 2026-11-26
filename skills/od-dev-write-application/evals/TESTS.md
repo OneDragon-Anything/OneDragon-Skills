@@ -34,4 +34,3 @@
 ## 负例问法(不应触发本 skill)
 
 - 「帮我写一个 round_by_find_and_click_area 的节点」→ od-dev-write-operation
-- 「一条龙跑了没记录,帮我查为什么失败」→ od-dev-debug-automation

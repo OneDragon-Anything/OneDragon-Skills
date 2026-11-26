@@ -7,7 +7,7 @@
 ## 定位与边界
 
 - **管**:backend 对外能力层的**方法论与任务流**——架构与 Context 派生 / tool 该不该做 / tool 写法 / 加一个能力的完整落地流程 / 运维(重启生效 / 无状态模式)。
-- **不管**:各项目 backend **现状 spec**(工具表 / 端口 / 方法清单)——归项目仓 `docs/develop/<game>/backend/`;写玩法 op 与其 MCP 可运行单元契约(→ `od-dev-write-operation`);用工具排查运行 bug(→ `od-dev-debug-automation`)。
+- **不管**:各项目 backend **现状 spec**(工具表 / 端口 / 方法清单)——归项目仓 `docs/develop/<game>/backend/`;写玩法 op 与其 MCP 可运行单元契约(→ `od-dev-write-operation`)。
 
 ## 与旧 skill 的差异
 
