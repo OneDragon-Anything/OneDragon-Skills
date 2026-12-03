@@ -5,7 +5,9 @@ description: 当要在一条龙(OneDragon)框架上开发或修改项目 backend
 
 # 开发 OneDragon 项目 backend(MCP/HTTP 对外能力层)
 
-backend 是项目 Context 之上的**传输无关收敛层** + MCP / HTTP 两个适配器并行对外。本 skill 管「怎么搭、怎么设计、怎么实现、怎么验证」;各项目 backend 的**现状 spec**(具体工具表 / 端口 / 方法清单)归项目仓 `docs/develop/<game>/backend/`(`<game>` 是该项目的游戏目录名;下文提到的项目仓文档都在这个目录下)。
+backend 是项目 Context 之上的**传输无关收敛层** + MCP / HTTP 两个适配器并行对外。本 skill 管「怎么搭、怎么设计、怎么实现、怎么验证」;各项目 backend 的**现状 spec**(具体工具表 / 端口 / 方法清单)归项目仓 `docs/develop/<game>/backend/`(`<game>` 是该项目的源码主包目录名,对应 `src/<game>/`;下文提到的项目仓文档都在这个目录下)。
+
+**名字与路径约定**:`mcp/…`、`http/…`、`entry/…` 这类路径相对 backend 根目录 `src/<game>/backend/`,其余路径相对项目仓根目录;带反引号的文件名、函数名、类名是这套做法落地时的常用名——项目里已有同名实现的直接对照它,还没有的照各节步骤建,名字可以沿用。
 
 ## 1. 架构与派生
 
@@ -23,7 +25,7 @@ backend 对外体系从里到外三层,职责判据各一句话:
 
 ### 1.2 派生五要素(从零搭收敛层)
 
-新建一个项目的 backend 收敛层,类按五要素派生(落在 `src/<game>/backend/backend_context.py`;本项目已有 backend 的,对照里面的 Context 子类与 `RunSlot`):
+新建一个项目的 backend 收敛层,类按五要素派生(落在 `src/<game>/backend/backend_context.py`;本项目已有 backend 的,对照里面的收敛层类 `XBackendContext` 与 `RunSlot`):
 
 1. **构造注入 ctx**:`def __init__(self, ctx: XContext)`——由入口构造 Context 并注入,backend 不自己建 Context(测试可注入假 ctx 零副作用)。
 2. **异步生命周期**:`async def start()` / `async def shutdown()`——内部用 `asyncio.to_thread` 包 Context 的同步初始化与清理(Context 初始化重,直接 await 会阻塞事件循环拖死服务);无论正常退出还是异常,finally 里都要 shutdown 释放资源。
@@ -51,7 +53,7 @@ MCP server 的受众定位分**两类**,靠**启动参数**区分,不做配置�
 
 约定三条:
 
-1. **工具面划分判据是「维护自动化产品」vs「完成游戏内容」**,不是读写性质——游戏内容操作载体(如 `run_operation`)、配置读写都在玩家面。新增工具**默认进玩家面**(玩家面缺工具 = 玩家任务办不成);维护类必须显式登记进开发专属名单(如 `mcp/modes.py` 的 `DEV_ONLY_TOOLS` 名单,单一源),并用契约测试锁「dev 工具集 − player 工具集 == 名单」防漂移。
+1. **工具面划分判据是「维护自动化产品」vs「完成游戏内容」**,不是读写性质——游戏内容操作载体(如 `run_operation`)、配置读写都在玩家面。新增工具**默认进玩家面**(玩家面缺工具 = 玩家任务办不成);维护类必须显式登记进开发专属名单(`mcp/modes.py` 的 `DEV_ONLY_TOOLS` 名单,单一源),并用契约测试锁「dev 工具集 − player 工具集 == 名单」防漂移。
 2. **模式是进程级状态**,切换 = 重启 server;模式差异不进 server instructions(全局单份,两套会膨胀)。
 3. **无状态传输**(`FastMCP(..., stateless_http=True)`)是默认形态:server 不发 session id,重启对客户端零感知(旧会话凭证作废的问题从根上消失,客户端零恢复操作)。前提是工具全「一问一答」、无 server 主动推送需求——需要主动推送(sampling / 资源订阅变更)时才回到有状态会话,并在项目仓 doc 记录原因。
 
@@ -65,7 +67,7 @@ MCP server 的受众定位分**两类**,靠**启动参数**区分,不做配置�
 2. ☐ **`*Out` 输出模型**:字段语义写在 `Field(description)`(§2.5),`from_backend(**asdict)` 一步转换。
 3. ☐ **写 MCP tool**:对照四规范——docstring 三要素(§2.3)/ 参数 Field 选参(§2.4)/ 返回形状单一与异常通道(§2.5)/ annotations 双标(§2.6)。
 4. ☐ **HTTP 对称评估**:能力属「无 MCP 客户端也会用」的通用查询 / 操作(脚本、GUI、第三方集成会直接打 HTTP)→ 补 `/game/*` 端点(同 backend 方法,HTTP 侧 asdict 序列化);只服务 MCP 会话 → 跳过本步。
-5. ☐ **测试**:测试仓按 src 镜像路径对齐断言(mock backend 工厂模式,§2.7;测试放测试仓里与 src 镜像的 backend 测试目录);返回结构变更必同步。
+5. ☐ **测试**:在测试仓与 src 镜像的 backend 测试目录下写断言(mock backend 工厂模式,见 §2.7;测试仓的名字和位置按所在项目的约定);返回结构变更必同步。
 6. ☐ **重启 server 验证**:改任何 Python 代码必须重启才生效(server 进程缓存模块与实例);重启后在 MCP 客户端工具列表确认注册(op / app 类工具可用 `list_operations` / `list_applications` 复核),实调一次核对返回。
 
 **删除 / 退役工具**(清单为新增 / 修改而写,删除按此映射):
@@ -92,7 +94,7 @@ MCP server 的受众定位分**两类**,靠**启动参数**区分,不做配置�
 
 `FastMCP(name, instructions=...)` 握手时返回;客户端**通常**注入 system prompt,但这是协议 Optional/MAY、非强制——所以它是最贴近常驻的层,却不能当唯一防线。
 
-- **写什么**:跨工具全局口径。典型:游戏截图的分辨率与坐标系统一(如 1920×1080)、矩形区域格式(如 `(x1, y1, x2, y2)`)、通用安全边界。实例:`mcp/prompts.py` 的 `render_instructions()`。
+- **写什么**:跨工具全局口径。典型:游戏截图的分辨率与坐标系统一(如 1920×1080)、矩形区域格式(如 `(x1, y1, x2, y2)`)、通用安全边界。常见落位:`mcp/prompts.py` 的 `render_instructions()`——只是放 instructions 文本的模块,不是下发 MCP prompts 模板。
 - **不写什么**:单工具语义(归 docstring)、参数行为(归 Field)、运行模式差异(进程级全局单份,写两套会膨胀)。
 - 判据一句话:**所有工具都适用的口径 → instructions;单工具适用 → 工具级描述**。工具级语义必须自带定义(docstring 首句内联),不依赖 instructions 被注入。
 
@@ -150,9 +152,9 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 
 ### 2.7 测试:mock backend 工厂 + 序列化层冒烟
 
-工具层测试**不连真游戏**——`make_*(backend)` 工厂 + `MagicMock` backend 注入,直接调用 tool 函数断言委托与返回(对照测试仓里的 `test_mcp_app.py`:`_mock_backend` / `make_get_run_status` 直调模式)。三个要点:
+工具层测试**不连真游戏**——`make_*(backend)` 工厂 + `MagicMock` backend 注入,直接调用 tool 函数断言委托与返回(有现成 backend 测试的项目,对照测试仓里的 `test_mcp_app.py`:`_mock_backend` / `make_get_run_status` 直调模式)。三个要点:
 
-- **序列化层冒烟**:带 outputSchema 的工具,测试要做「调用 fn → jsonschema 校验返回」——函数层断言绕过 FastMCP 序列化层,注解与实际返回不符会在真客户端炸(对照 `test_mcp_app.py` 的 `test_output_schema_matches_runtime_returns`,锁全部带 schema 工具);
+- **序列化层冒烟**:带 outputSchema 的工具,测试要做「调用 fn → jsonschema 校验返回」——函数层断言绕过 FastMCP 序列化层,注解与实际返回不符会在真客户端炸(有现成 backend 测试的项目,对照 `test_mcp_app.py` 的 `test_output_schema_matches_runtime_returns`,看它怎么锁全部带 schema 工具);
 - **契约测试锁工具面**:dev 工具集 − player 工具集 == `DEV_ONLY_TOOLS` 名单(§1.4),防名单漂移;
 - **返回结构变更必同步**:改返回字段先 grep 消费点与测试断言值,测试红先判断是代码错还是期望过时,禁无脑改期望值。
 
@@ -204,7 +206,7 @@ FastMCP 按返回类型注解自动生成 outputSchema,五条实测路径(mcp 1.
 
 ### 4.2 server 三层日志配置(搭 backend 照抄)
 
-入口在 Context 构造前按序做三层(三个日志配置函数——`_configure_server_logging` / `_configure_root_logger_single_channel` / `_route_uvicorn_logs_to_mcp_log`;本项目入口已有它们的,每层为什么的因果看 `entry/server.py` 的注释):
+入口在 Context 构造前按序做三层(可拆成三个日志配置函数,函数名可沿用——`_configure_server_logging` / `_configure_root_logger_single_channel` / `_route_uvicorn_logs_to_mcp_log`;本项目入口已有它们的,每层为什么的因果看 `entry/server.py` 的注释):
 
 1. **框架 logger 分流**:框架 logger 切到 server 专属日志文件并**关 console handler**——不关则框架日志双写进 stdout 流,进程身份失真;
 2. **root logger 抢先挂同文件 handler**:第三方库(如 MCP SDK)构造时会 `basicConfig` 给 root 挂裸 stderr handler,抢先占位后其 basicConfig 变 no-op,业务 logger 单一信道不漂移;
