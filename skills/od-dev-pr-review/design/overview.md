@@ -1,7 +1,7 @@
-# od-dev-pr-review · 设计概览(what)
+# od-dev-pr-review · 设计概览(what + why)
 
 ## 为什么做
-项目痛点:PR 提交后**无人验证功能**(作者自测、review 多停留在代码层,功能没跑)。本 skill 沉淀一套系统化的「审查 + 验证」方法论(从 30 个 open PR 的实操中提炼),让审查者不只看 diff,还核实背景、跑逻辑、验画面、给可合并结论。
+PR 提交后常常**无人验证功能**(作者自测、review 多停留在代码层,功能没跑)。本 skill 沉淀一套系统化的「审查 + 验证」方法论(从 30 个 open PR 的实操中提炼),让审查者不只看 diff,还核实背景、跑逻辑、验画面、给可合并结论。
 
 **为什么是 skill**:审查流程触发时自动注入执行上下文(主动);docs 要记得翻(被动)。
 
@@ -20,8 +20,14 @@
 - **冲突解决**:看实际不预设;逻辑纠缠先 live 建档;解完 `py_compile` + `ruff` + `import` 冒烟三连。
 - **live 三位一体**:live 不只验 PR,沿途画面未建档顺便补 screen_info(走 `od-dev-screen-onboarding`)——成本最低、价值叠加。
 
+## 动机
+
+- **偏离业界惯例之处及原因**:通行做法的 PR review 多停留在代码层,功能没人跑;本 skill 要求审查者先建立背景理解、跑过逻辑(离线或 live)再给可合并结论,游戏流程类 PR 的 live 验证是硬性要求。
+- **实测教训**:暂无单独记载——方法论本体来自 30 个 open PR 的实操提炼,没有另外记成教训条目;实用测试还没跑(见状态)。
+- **刻意不采纳的备选**:暂无——没有记载。
+
 ## 落点
-- 公共仓 `OneDragon-Skills/skills/od-dev-pr-review/`(自 SR 仓 `sr-od-dev-pr-review` 迁入泛化),OneDragon 系列通用。
+- 公共仓 `OneDragon-Skills/skills/od-dev-pr-review/`,OneDragon 系列通用。
 - 消费方式见仓 `docs/setup/ai_coding.md`(npx skills add 标准安装 / 本地开发 junction)。
 - 结构:`SKILL.md`(方法论入口)+ `design/`(本文件夹,设计概览)。
 
