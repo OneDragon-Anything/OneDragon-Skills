@@ -52,7 +52,7 @@
 
 - **GREEN 状态:draft**(重构后待 utility test:干净子 agent 拿新截图按本 skill 建档,观察 gap 再修 —— 重点观察项:①agent 在滑动场景(单模板→库)会不会跟 §5.1 行内指针读 practice;②§1 判定章的阅读动线)。本 skill 是**方法论覆盖型**,RED 可省、GREEN 必做(方法见 `od-dev-writing-skills/references/skill-testing.md`)。
 
-## 已知 todo(非架构决策,不配 ADR)
+## 已知 todo
 
 - 批量同屏改动(多个 area pc_rect 修正)用 MCP 客户端串行脚本(1 turn)比 N 次直调(同屏 save 写竞争需串行)高效;「直调 > 脚本」对批量场景待放宽说明。
 - 各类画面(战斗 / 养成 / 日常)的典型元素清单(反哺视觉大模型预设提问)。
@@ -60,4 +60,4 @@
 
 ## 自身一致性
 
-遵守 od-dev-writing-skills 4 条硬规范:有 `design/`(design 与 ADR 分开);SKILL.md 指令式 + 判据;自包含(不引 memory / gitignored 依赖,自带 `convert_to_webp.py`);写方法论不写具体游戏事实(具体 app / 场景例子不进 skill 正文;项目特定操作事实归消费方项目 doc)。
+遵守 od-dev-writing-skills 4 条硬规范:有 `design/`;SKILL.md 指令式 + 判据;自包含(不引 memory / gitignored 依赖,自带 `convert_to_webp.py`);写方法论不写具体游戏事实(具体 app / 场景例子不进 skill 正文;项目特定操作事实归消费方项目 doc)。

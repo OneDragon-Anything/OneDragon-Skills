@@ -18,13 +18,13 @@
 
 ## 构成
 - **`SKILL.md`**:智能体执行指令 —— done criteria + 6 步流程(摸现状 / 清 unresolved / resolve 时机 / push 迭代 / 合并前 / 关联 PR 协同)+ 边界。每次触发都加载。
-- **`design/`**(本目录,给后续维护者,不进智能体上下文):设计概览 + ADR(记「为什么这么定」)。
+- **`design/`**(本目录,给后续维护者,不进智能体上下文):设计概览(记「为什么这么定」)。
 
 ## 范围内的关键选择
 - **CodeRabbit 作为 review bot 写死进 skill**(非 review-bot 抽象)。
 - **resolve 走 GraphQL `resolveReviewThread` + reply 走 REST replies(用 REST `databaseId`)** —— 两操作两条 API、两套 id,不混。
 - **CodeRabbit 完成态靠 ack issue comment body 判(非 check run/reviews)+ push 不自动触发靠 auto-pause 检测** —— 平台行为驱动的判据。
-- **每条 thread 最终都 resolve(不设暂缓类)**:done criteria「无 unresolved」严格满足,不在 PR 上留暂缓项(要后续追踪的另开 issue,不在本 skill 范围)。属范围内约定,不单列 ADR。
+- **每条 thread 最终都 resolve(不设暂缓类)**:done criteria「无 unresolved」严格满足,不在 PR 上留暂缓项(要后续追踪的另开 issue,不在本 skill 范围)。
 - **resolve 时机判据(有 push 等下一轮 review 完成、无 push 等 10 分钟)**:方法论/判据,在 SKILL.md(确保 CodeRabbit「说完话」再 resolve,不抢判断也不干等)。
 
 ## 落点(仓库约定)
@@ -33,5 +33,5 @@
 
 ## 当前状态
 - **部署**:公共仓(OneDragon-Skills)提交;SR 仓源已删、junction 指公共仓。CodeRabbit 限定不阻塞(OneDragon 系列项目统一采用 CodeRabbit)。
-- **GREEN 验证状态**:**draft(GREEN-pending)** —— 本次为按 `od-dev-writing-skills` 做的结构合规重构(design/ + ADR 拆分),尚未跑 utility test(方法见 od-dev-writing-skills `references/skill-testing.md`)。「结构合规」(过完工自检,现 SKILL.md §7)与「validated」(GREEN 过)独立;本 skill 目前是前者达成、后者待做。
+- **GREEN 验证状态**:**draft(GREEN-pending)** —— 本次为按 `od-dev-writing-skills` 做的结构合规重构,尚未跑 utility test(方法见 od-dev-writing-skills `references/skill-testing.md`)。「结构合规」(过完工自检,现 SKILL.md §7)与「validated」(GREEN 过)独立;本 skill 目前是前者达成、后者待做。
 - **维护者常用时区**:UTC+8(GitHub API 返回 UTC,显示前转 +8;换维护者时按实际调整)。

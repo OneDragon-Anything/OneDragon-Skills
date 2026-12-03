@@ -20,8 +20,7 @@ OneDragon 系列项目共用同一套框架(`one_dragon` 公共包:Operation 节
 skills/<name>/
 ├── SKILL.md          # 入口:agent 指令(方法论 + 判据)
 ├── design/
-│   ├── overview.md   # 设计(what):目标 / 范围 / 边界 / 构成
-│   └── decisions/    # ADR(why,仅经用户命令创建,默认无):NNNN-<slug>.md + INDEX.md(arc42 §9)
+│   └── overview.md   # 设计概览(what + why)——唯一必建
 └── references/       # 按需:被 SKILL.md 引用的情境细节(helper / API 参考)
 ```
 
@@ -35,7 +34,7 @@ skills/<name>/
 
 写 skill 的完整流程(需求确认 / 定位 / 写 SKILL.md + design / 完工检查表 / 实测 / 挂载验证)单一源在 `od-dev-writing-skills` 的 §7「创建/修改流程」,照它做;此处只列本仓特有步骤:
 
-1. 按 `od-dev-writing-skills` 的创建/修改流程完成 skill 本体(ADR 仅经用户命令创建;仅当用户命令加 / 改 ADR 且该 skill 有 `design/decisions/` 时,先复查 INDEX 防撞号 / 重提已否)。
+1. 按 `od-dev-writing-skills` 的创建/修改流程完成 skill 本体。
 2. junction `skills/<name>` → 本仓里所用 AI 工具读 skill 的目录(如 `.claude/skills/<name>`,本地不入库),验证可触发。
 3. 提交 `skills/<name>/`。
 

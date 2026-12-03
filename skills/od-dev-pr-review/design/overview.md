@@ -23,7 +23,7 @@
 ## 落点
 - 公共仓 `OneDragon-Skills/skills/od-dev-pr-review/`(自 SR 仓 `sr-od-dev-pr-review` 迁入泛化),OneDragon 系列通用。
 - 消费方式见仓 `docs/setup/ai_coding.md`(npx skills add 标准安装 / 本地开发 junction)。
-- 结构:`SKILL.md`(方法论入口)+ `design/`(本文件夹,设计 + ADR)。
+- 结构:`SKILL.md`(方法论入口)+ `design/`(本文件夹,设计概览)。
 
 ## 与现有 skill 的关系
 - `od-dev-pr-finishing`:PR 收尾。本 skill 是**收尾前的审查验证**;审完给结论,收尾走 pr-finishing。

@@ -1,6 +1,6 @@
 # skills/
 
-OneDragon 公共开发类 skill(`od-dev-*`)。每个 skill 一个目录:`SKILL.md`(agent 指令)+ `design/`(设计 + ADR)+ 按需 `references/`。
+OneDragon 公共开发类 skill(`od-dev-*`)。每个 skill 一个目录:`SKILL.md`(agent 指令)+ `design/`(设计概览)+ 按需 `references/`。
 
 命名 / 结构 / 硬规范 / 维护流程见根 [AGENTS.md](../AGENTS.md);写作细则见 `od-dev-writing-skills` skill。
 
