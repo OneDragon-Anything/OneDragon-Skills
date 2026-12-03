@@ -1,6 +1,6 @@
 # 发布管线(build-release)方法论
 
-> 以 ZZZ 领先版为基准提炼(多 job 分解 / SignPath / PR label 构建);SR 侧为早期形态(单 job、无签名),跟进时以本 skill 为准绳逐项补齐(见 design/overview「提炼基准」)。
+> 以系列里最领先的一份实现为基准提炼(多 job 分解 / SignPath / PR label 构建);还停在早期形态(单 job、无签名)的项目,跟进时以本 skill 为准绳逐项补齐(见 design/overview「提炼基准」)。
 
 ## 触发与全局
 

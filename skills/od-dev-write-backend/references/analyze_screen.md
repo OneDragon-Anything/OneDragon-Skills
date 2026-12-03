@@ -1,7 +1,7 @@
 # analyze_screen 最佳实践
 
 > `analyze_screen` 画面**精准命中**后,按 `screen_name` 自动跑该画面声明的**额外识别器(recognizer)**,把结构化领域事实塞进返回 `extras` 字段。本文是该工具的扩展最佳实践:什么时候加识别器、怎么写、硬约束。
-> 契约类定义与现状 spec(公共包基类 / 扫描器 / 方法表)归项目仓 backend doc 的 `screen-recognizers.md` 与 `architecture.md`(SR:`docs/develop/sr_od/backend/`),本文不重复。
+> 契约类定义与现状 spec(公共包基类 / 扫描器 / 方法表)归项目仓 backend doc 的 `screen-recognizers.md` 与 `architecture.md`(项目仓 `docs/develop/<game>/backend/`),本文不重复。
 
 ## 1. save_image:给视觉大模型读图
 
@@ -36,7 +36,7 @@
 - **不写 `self.`**:recognizer 实例被并发调用共享,不得改实例状态;
 - **不复用带业务语义进程级可变状态的 reader**:如某玩法 reader 成功时写模块全局 last-known-good 兜底值,并发 analyze 会与 operation 竞争污染它——要同类数据就**自写纯解析**(只 OCR + 正则,不缓存不复用);
 - 透明缓存(如 OCR 服务的内部缓存,并发异常已被内部兜住)可放心复用;
-- 参考写法:照项目内最近的同型识别器抄(SR 实例:`currency_war/obs/recognizers/` 下的纯读识别器)。
+- 参考写法:照项目内最近的同型识别器抄(如玩法目录 `obs/recognizers/` 下的纯读识别器)。
 
 ### 4.2 OCR 缓存复用(省冗余 OCR)
 

@@ -5,7 +5,7 @@ description: 当要改 OneDragon 项目的发布管线(build-release workflow / 
 
 # OneDragon 发布管线与 CI(构建 → 签名 → 发布 → 分发)
 
-OneDragon 系列项目的发布与 CI 体系(自 ZZZ 领先实践提炼;各项目落地差异见各仓 `.github/workflows/`)。核心心智:**发布是一条流水线,不是一个脚本** —— version → build → sign → release → distribute,每环独立判据、独立失败语义。CI 检查(测试仓联动)与 PR 协作流程耦合(同名分支协议见 pr-review / pr-finishing)。
+OneDragon 系列项目的发布与 CI 体系(自系列里领先的实践提炼;各项目落地差异见各仓 `.github/workflows/`)。核心心智:**发布是一条流水线,不是一个脚本** —— version → build → sign → release → distribute,每环独立判据、独立失败语义。CI 检查(测试仓联动)与 PR 协作流程耦合(同名分支协议见 pr-review / pr-finishing)。
 
 ## 必做 checklist(改发布管线 / 搭新项目 CI 时按序过)
 

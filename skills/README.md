@@ -13,7 +13,7 @@ OneDragon 公共 skill,两类:开发者 skill(`od-dev-*`)和不带 dev 的 `od-`
 | `od-dev-screen-onboarding` | 游戏画面建档(screen_info area / 模板);调试撞陌生画面先建档再改;坐标获取与模板精准定位(§4.5) |
 | `od-dev-write-application` | 新建 / 修改 / 调试 Application(把 Operation 组合成可运行 app) |
 | `od-dev-write-backend` | 开发 / 修改 MCP backend(tool 能力边界判定 / 设计原则 / 实现规范 / 画面额外识别器) |
-| `od-dev-release-ci` | 发布管线与 CI(构建→签名→发布→分发 / 测试仓联动三层 fallback;ZZZ 领先版提炼 + SR 落后点台账) |
+| `od-dev-release-ci` | 发布管线与 CI(构建→签名→发布→分发 / 测试仓联动三层 fallback;以系列里领先的实现为基准提炼,各项目按它补齐差异) |
 | `od-dev-write-operation` | 新建 / 修改 / 调试单个 Operation |
 | `od-dev-writing-agent-instructions` | 编写 AGENTS.md / CLAUDE.md 类 always-on 入口文件(分层 / 取舍 / 反模式) |
 | `od-dev-writing-skills` | 创建 / 修改 skill 的写作规范(七节主流程 + 文末完工检查表;本仓方法论基石) |
