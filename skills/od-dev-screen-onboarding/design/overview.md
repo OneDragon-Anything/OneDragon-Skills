@@ -60,4 +60,4 @@
 
 ## 自身一致性
 
-遵守 od-dev-writing-skills 4 条硬规范:有 `design/`;SKILL.md 指令式 + 判据;自包含(不引 memory / gitignored 依赖,自带 `convert_to_webp.py`);写方法论不写具体游戏事实(具体 app / 场景例子不进 skill 正文;项目特定操作事实归消费方项目 doc)。
+按 `od-dev-writing-skills` 的要求自查:有 `design/`;SKILL.md 指令式 + 判据;自包含(不引 memory / gitignored 依赖,自带 `convert_to_webp.py`);写方法论不写具体游戏事实(具体 app / 场景例子不进 skill 正文;项目特定操作事实归消费方项目 doc)。

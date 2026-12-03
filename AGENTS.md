@@ -24,7 +24,7 @@ skills/<name>/
 └── references/       # 按需:被 SKILL.md 引用的情境细节(helper / API 参考)
 ```
 
-本仓 skill **按 `od-dev-writing-skills` 编写**(七节主流程:需求对齐 → 产出物形态 → SKILL.md 写法 → 内容边界 → design 档案 → 测试验证 → 完整流程)。**完整判据与细则单一源在 `od-dev-writing-skills`**(此处不复制摘要,摘要会漂移);写 / 改 skill 时按其 §7 完工检查表逐条对照。
+本仓 skill **按 `od-dev-writing-skills` 编写**,**完整判据与细则单一源在它那里**(此处不复制摘要,摘要会漂移);写 / 改 skill 时按其 §7 完工检查表逐条对照。
 
 ## 框架通用,游戏专属要泛化
 
@@ -32,7 +32,7 @@ skills/<name>/
 
 ## 创建 / 修改 skill 流程
 
-写 skill 的完整流程(需求确认 / 定位 / 写 SKILL.md + design / 完工检查表 / 实测 / 挂载验证)单一源在 `od-dev-writing-skills` 的 §7「创建/修改流程」,照它做;此处只列本仓特有步骤:
+写 skill 的完整流程单一源在 `od-dev-writing-skills` 的 §7「创建/修改流程」,照它做;此处只列本仓特有步骤:
 
 1. 按 `od-dev-writing-skills` 的创建/修改流程完成 skill 本体。
 2. junction `skills/<name>` → 本仓里所用 AI 工具读 skill 的目录(如 `.claude/skills/<name>`,本地不入库),验证可触发。
