@@ -67,10 +67,7 @@ def exit_op(self) -> OperationRoundResult: ...
 
 ## 6. `handle_init`:op 执行前初始化
 
-重写 `handle_init(self)`,在 op 每次执行前(`_init_before_execute`)调一次。用途:重置 op 内状态(让它可重复跑)。可返回:
-- `None`:正常跑本 op。
-- `round_success(...)`:跳过本 op(前置条件已满足,无需跑)。
-- `round_fail(...)`:立即失败。
+重写 `handle_init(self)`,在 op 每次执行前(`_init_before_execute`)调一次,每次 `execute()` 都会重新调。用途:重置 op 内状态(让它可重复跑)。它的返回值框架不使用,不能靠返回值控制流程。想"前置条件已满足就不跑":让第一个节点做判断,满足时返回 `round_success`、并且不给它接成功的边,流程就以成功结束。想立即失败:在该节点返回 `round_fail`。
 
 ## 7. `round_*` 的 `wait` 参数(控制节奏)
 
