@@ -32,4 +32,4 @@
 
 ## 状态
 
-validated(实用测试通过:干净子 agent 按本 skill 完成真实任务「退役一个 MCP 工具」,测试全绿、重启验证通过;场景见 evals/TESTS.md)。
+validated(实用测试通过:干净子 agent 按本 skill 完成真实任务「退役一个 MCP 工具」,测试全绿、重启验证通过)。
