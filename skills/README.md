@@ -8,7 +8,7 @@ OneDragon 公共 skill,两类:开发者 skill(`od-dev-*`)和不带 dev 的 `od-`
 
 | skill | 用途 |
 |---|---|
-| `od-dev-pr-review` | 审查/验证一个 open PR 是否可合并(L0 分诊 → L1/L2 总做 → L3/L4 按类型;游戏流程类 L4 live 硬性;框架语义必查项) |
+| `od-dev-pr-review` | 审查/验证一个 open PR 是否可合并(确认问题 → 代码审查 → 离线检查 → 实机验证;审查结论和实机验证是两个独立状态,记录带实机验证清单);也管无人值守批量巡检 open PR、续测某个 PR、查看审查记录 |
 | `od-dev-pr-finishing` | 把已开的 PR 推到完善可合并(checks / CodeRabbit review / 清 unresolved thread / 跨仓 PR 协同) |
 | `od-dev-screen-onboarding` | 游戏画面建档(screen_info area / 模板);调试撞陌生画面先建档再改;坐标获取与模板精准定位(§4.5) |
 | `od-dev-write-application` | 新建 / 修改 / 调试 Application(把 Operation 组合成可运行 app) |
